@@ -1,0 +1,9 @@
+/* Smoothness only, nothing here changes the look.
+   Elements that zoom, spin or tilt on scroll each get their own GPU layer, so the
+   browser moves a finished bitmap instead of repainting it (and decoding the big
+   template images again) on every frame. */
+.hero__tv, .sticker,
+.ai__burst, .ai__head .burst-svg, .hx-burst,
+.desk-star, .folder, .polaroid, .folder__clip, .tabcard, .dwin[data-cat], .skill-sticker, .desk-loaded,
+.aw-sticker, .aw-butterfly img,
+.ct-phone img, .ct-phone__rings { will-change: transform; }

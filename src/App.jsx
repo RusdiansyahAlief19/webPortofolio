@@ -1,0 +1,60 @@
+import { useEffect } from 'react';
+import { CHANNELS, burst, setChannel } from './lib/channels';
+import { ScrollTrigger, startSmoothScroll, useGSAP } from './lib/motion';
+import TVChrome from './components/TVChrome';
+import Remote from './components/Remote';
+import Hero from './channels/Hero';
+import AIFocus from './channels/AIFocus';
+import Desk from './channels/Desk';
+import Projects from './channels/Projects';
+import Awards from './channels/Awards';
+import History from './channels/History';
+import Contact from './channels/Contact';
+import './styles/perf.css';
+
+export default function App() {
+  useEffect(() => startSmoothScroll(), []);
+
+  useGSAP(() => {
+    CHANNELS.forEach((c) => {
+      ScrollTrigger.create({
+        trigger: `#${c.id}`, start: 'top 50%', end: 'bottom 50%',
+        onToggle: (s) => {
+          if (!s.isActive) return;
+          setChannel(c.id);
+          if (c.id !== 'home') burst(0.55);
+        },
+      });
+    });
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    window.addEventListener('load', refresh);
+    // Lazy images change the page height after load; re-measure every trigger when it does.
+    const main = document.querySelector('main');
+    let last = 0;
+    let timer = 0;
+    const ro = new ResizeObserver(([e]) => {
+      if (Math.abs(e.contentRect.height - last) < 2) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { refresh(); last = main.getBoundingClientRect().height; }, 300);
+    });
+    ro.observe(main);
+    return () => { window.removeEventListener('load', refresh); ro.disconnect(); clearTimeout(timer); };
+  });
+
+  return (
+    <>
+      <TVChrome />
+      <Remote />
+      <main>
+        <Hero />
+        <AIFocus />
+        <Desk />
+        <Projects />
+        <Awards />
+        <History />
+        <Contact />
+      </main>
+    </>
+  );
+}

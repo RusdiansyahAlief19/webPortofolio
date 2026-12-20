@@ -1,0 +1,44 @@
+{
+  "name": "retro-tv-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Personal portfolio of Rusdiansyah Alief Prasetya, built as a retro TV you flip through channel by channel.",
+  "author": "Rusdiansyah Alief Prasetya",
+  "license": "MIT",
+  "homepage": "https://rusdiansyahalief19.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RusdiansyahAlief19/retro-tv-portfolio.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "node scripts/elements.mjs unlock && vite",
+    "build": "node scripts/elements.mjs unlock && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lock": "node scripts/elements.mjs lock",
+    "unlock": "node scripts/elements.mjs unlock"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.28",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "vite": "^8.0.12"
+  }
+}

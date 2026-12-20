@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.log
+
+# The real elements are never committed: only elements/elements.vault is.
+elements/files/
+
+# Keys and local settings
+.env*
+*.local
+.vercel
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

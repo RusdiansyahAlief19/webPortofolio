@@ -1,0 +1,61 @@
+/* ============ "Cinema" template: near-black, cinema red, Gloock + Poppins ============ */
+.cin { background: var(--cin-bg); color: #f3e7dc; font-family: var(--f-cin-body); }
+.cin-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.cin-stage { position: absolute; inset: 0; }
+.cin-stage canvas { display: block; }
+
+.cin-curtain { position: absolute; inset: 0; display: flex; pointer-events: none; z-index: 3; }
+.cin-curtain__half { flex: 1; background-size: 200% 100%; background-repeat: no-repeat; box-shadow: inset 0 0 120px rgba(0,0,0,.7); }
+.cin-curtain__half--l { background-position: 0% 50%; }
+.cin-curtain__half--r { background-position: 100% 50%; }
+.cin-curtain__copy { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 0 5vw; }
+.cin-curtain__title { margin: 0; font-family: var(--f-cin); font-weight: 400; color: var(--cin-red); font-size: clamp(90px, 17vw, 300px); line-height: .9; letter-spacing: -.02em; text-shadow: 0 12px 60px rgba(0,0,0,.65); overflow: hidden; padding: .05em .1em; }
+.cin-curtain__sub { margin: 14px 0; font-size: clamp(13px, 1.2vw, 17px); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+
+.cin-info { position: absolute; z-index: 5; left: clamp(20px, 4vw, 64px); top: 92px; width: min(520px, 37vw);
+  padding: 28px 28px 24px; background: linear-gradient(135deg, rgba(15,10,6,.92), rgba(15,10,6,.72)); border: 1px solid rgba(255,33,33,.35); backdrop-filter: blur(6px); }
+.cin-info__no { margin: 0 0 6px; font-size: 15px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.cin-info__no span { text-transform: uppercase; letter-spacing: .16em; font-size: 11px; color: var(--cin-red); }
+.cin-info__no em { font-style: normal; font-size: 11px; letter-spacing: .08em; border: 1px solid rgba(243,231,220,.35); padding: 1px 8px; border-radius: 999px; }
+.cin-info__cat { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(243,231,220,.6); }
+.cin-info__title { margin: 0 0 12px; font-family: var(--f-cin); font-weight: 400; color: var(--cin-red); font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
+.cin-info__desc { margin: 0 0 14px; font-size: 13px; line-height: 1.55; font-weight: 300; color: rgba(243,231,220,.9); }
+.cin-info__tech { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cin-info__tech li { font-size: 11.5px; padding: 3px 9px; border: 1px solid rgba(243,231,220,.25); border-radius: 999px; }
+.cin-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.ticket-btn { position: relative; font-size: 13px; font-weight: 600; text-decoration: none; color: #fff; background: var(--cin-red); padding: 9px 18px;
+  -webkit-mask: radial-gradient(circle 6px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 6px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; transition: transform .2s; }
+.ticket-btn:hover { transform: translateY(-2px) rotate(-1deg); }
+.ticket-btn--ghost { background: #f3e7dc; color: #1a0b07; }
+
+.cin-count { position: absolute; z-index: 5; right: 3vw; top: 80px; margin: 0; font-family: var(--f-cin); font-size: 22px; color: rgba(243,231,220,.7); }
+.cin-count b { font-weight: 400; font-size: 64px; color: var(--cin-red); }
+.cin-reel { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 3vw 14px; background: linear-gradient(0deg, rgba(0,0,0,.9), transparent); }
+.cin-reel__track { display: flex; gap: 6px; justify-content: center; padding: 8px 10px; background: #050303;
+  background-image: radial-gradient(circle 3px at 6px 4px, #2b1a12 98%, transparent), radial-gradient(circle 3px at 6px calc(100% - 4px), #2b1a12 98%, transparent);
+  background-size: 14px 100%; }
+.cin-reel__frame { flex: 0 1 74px; height: 44px; padding: 0; border: 2px solid #2b1a12; background: #120b08; overflow: hidden; opacity: .5; transition: opacity .25s, border-color .25s, transform .25s; }
+.cin-reel__frame img { width: 100%; height: 100%; object-fit: cover; }
+.cin-reel__frame span { font-size: 9px; color: #f3e7dc; display: grid; place-items: center; height: 100%; padding: 2px; line-height: 1.1; }
+.cin-reel__frame:hover { opacity: .9; transform: translateY(-3px); }
+.cin-reel__frame.is-on { opacity: 1; border-color: var(--cin-red); transform: translateY(-5px) scale(1.08); }
+.cin-reel__progress { height: 2px; background: rgba(243,231,220,.15); margin-top: 8px; }
+.cin-reel__bar { height: 100%; background: var(--cin-red); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* Phones: ticket stubs */
+.cin--list { padding: 90px 5vw 80px; }
+.cin-list__head { text-align: center; margin-bottom: 40px; }
+.cin-list__head h2 { margin: 6px 0; font-family: var(--f-cin); font-weight: 400; color: var(--cin-red); font-size: clamp(72px, 20vw, 160px); line-height: .95; }
+.cin-list__head p { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: rgba(243,231,220,.7); }
+.cin-list { display: grid; gap: 28px; max-width: 760px; margin: 0 auto; }
+.ticket { background: #1a0d09; border: 1px solid rgba(255,33,33,.35); position: relative; }
+.ticket::before, .ticket::after { content: ''; position: absolute; top: 210px; width: 22px; height: 22px; border-radius: 50%; background: var(--cin-bg); transform: translateY(-50%); }
+.ticket::before { left: -12px; } .ticket::after { right: -12px; }
+.ticket__img { height: 210px; background: #0b0606; border-bottom: 2px dashed rgba(255,33,33,.4); }
+.ticket__img img { width: 100%; height: 100%; object-fit: cover; }
+.ticket__img img.is-contain { object-fit: contain; background: #fff; padding: 10px; }
+.ticket__card { height: 100%; display: grid; place-content: center; text-align: center; gap: 8px; padding: 20px; background: radial-gradient(circle at 50% 40%, #3a0d0a, #0b0606); }
+.ticket__card b { font-family: var(--f-cin); font-weight: 400; font-size: 40px; color: var(--cin-red); }
+.ticket__card span { font-size: 13px; }
+.ticket__body { padding: 22px; }
