@@ -19,10 +19,10 @@
 .ai__pc { position: relative; width: 82%; margin: 0 auto -6%; z-index: 2; }
 .ai__pc img { width: 100%; position: relative; z-index: 1; filter: drop-shadow(6px 10px 0 rgba(36,55,114,.18)); }
 .ai__burst { position: absolute; width: 120%; left: -10%; top: -12%; color: var(--hist-navy); z-index: 0; opacity: .95; }
-.ai__screen { position: absolute; z-index: 2; background: #050505; overflow: hidden; display: grid; place-items: center; border-radius: 4px;
+.ai__screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; container-type: size; z-index: 2; background: #050505; overflow: hidden; display: grid; place-items: center; border-radius: 5% / 6.5%;
   box-shadow: inset 0 0 18px rgba(130,255,170,.18); }
 .ai__screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px); pointer-events: none; }
-.crt-text { margin: 0; font-family: var(--f-pixel); font-size: clamp(11px, 1.05vw, 17px); line-height: 1.12; color: #b8ffcf; text-shadow: 0 0 6px rgba(120,255,170,.8); display: grid; padding: 6%; width: 100%; }
+.crt-text { margin: 0; font-family: var(--f-pixel); font-size: min(10.2cqw, 16cqh); white-space: pre; line-height: 1.12; color: #b8ffcf; text-shadow: 0 0 6px rgba(120,255,170,.8); display: grid; padding: 6%; width: 100%; }
 .crt-hand { width: 78%; height: 90%; }
 .crt-hand line { stroke: #b8ffcf; stroke-width: 1.4; filter: drop-shadow(0 0 2px #7dffa8); }
 .crt-hand circle { fill: #ff5b8a; filter: drop-shadow(0 0 3px #ff5b8a); }
@@ -35,7 +35,6 @@
 .ai__links a:hover { background: #fff; color: var(--hist-navy); }
 @media (max-width: 900px) {
   .ai__grid { grid-template-columns: 1fr; gap: 56px; max-width: 520px; }
-  .crt-text { font-size: 14px; }
 }
 
 /* ---------- CH 07 · History (horizontal slides) ---------- */

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { aiFocus } from '@content';
 import { A } from '../assets';
 import { gsap, playWhileVisible, SplitText, useGSAP, reducedMotion } from '../lib/motion';
@@ -7,12 +7,54 @@ import Starburst from '../components/Starburst';
 import Marquee from '../components/Marquee';
 import '../styles/history.css';
 
-// Screen boxes measured on each halftone computer (percent of the image).
+// The four corners of each computer's glass (top-left, top-right, bottom-right,
+// bottom-left), measured on the halftone pictures in percent of the image. The
+// monitors are photographed at an angle, so each screen is stretched onto its
+// corners with a perspective transform and leans exactly like its monitor.
 const PCS = {
-  rag: { src: A['history/pc-terminal'], screen: { left: 21, top: 9, width: 53, height: 33 } },
-  log: { src: A['history/pc-ibm'], screen: { left: 28, top: 10.5, width: 40, height: 35 } },
-  hand: { src: A['history/mac'], screen: { left: 20, top: 12.5, width: 31, height: 30 } },
+  rag: { src: A['history/pc-terminal'], quad: [[19.7, 7.43], [76.53, 7.53], [76.53, 43.81], [19.7, 43.81]] },
+  log: { src: A['history/pc-ibm'], quad: [[26.6, 12.3], [67.92, 9.16], [68.46, 44.16], [27.62, 48.29]] },
+  hand: { src: A['history/mac'], quad: [[18.54, 14.06], [51.39, 10.85], [51.96, 41.08], [19.65, 45.1]] },
 };
+
+// CSS matrix3d that maps a w x h box onto the quad p (pixels), corners in the
+// order top-left, top-right, bottom-right, bottom-left.
+function quadMatrix(w, h, p) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = p;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den;
+  const k = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3;
+  const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+  return `matrix3d(${[a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`;
+}
+
+// A screen glued onto its monitor's glass. Re-fits whenever the picture resizes.
+function CrtScreen({ quad, children }) {
+  const el = useRef(null);
+  useLayoutEffect(() => {
+    const screen = el.current;
+    const pc = screen.parentElement;
+    const fit = () => {
+      const { offsetWidth: W, offsetHeight: H } = pc;
+      if (!W || !H) return;
+      const p = quad.map(([x, y]) => [(x / 100) * W, (y / 100) * H]);
+      const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const w = (len(p[0], p[1]) + len(p[3], p[2])) / 2;
+      const h = (len(p[0], p[3]) + len(p[1], p[2])) / 2;
+      screen.style.width = `${w}px`;
+      screen.style.height = `${h}px`;
+      screen.style.transform = quadMatrix(w, h, p);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(pc);
+    return () => ro.disconnect();
+  }, [quad]);
+  return <div ref={el} className="ai__screen">{children}</div>;
+}
 
 function RagScreen() {
   return (
@@ -100,9 +142,7 @@ export default function AIFocus() {
               <div className="ai__pc">
                 <Starburst className="ai__burst" spikes={18} inner={0.55} />
                 <img decoding="async" src={pc.src} alt="" draggable="false" />
-                <div className="ai__screen" style={{ left: `${pc.screen.left}%`, top: `${pc.screen.top}%`, width: `${pc.screen.width}%`, height: `${pc.screen.height}%` }}>
-                  <Screen />
-                </div>
+                <CrtScreen quad={pc.quad}><Screen /></CrtScreen>
               </div>
               <div className="ai__band">
                 <h3><span>0{i + 1} ·</span> {item.title}</h3>
