@@ -1,5 +1,5 @@
 // The page is a TV: every section is a channel. The remote (bottom right) and the
-// number keys 1-8 switch channels; switching shows a burst of static.
+// number keys 1-9 switch channels; switching shows a burst of static.
 export const CHANNELS = [
   { id: 'home', no: '01', name: 'Tune In' },
   { id: 'ai-focus', no: '02', name: 'AI Focus' },
@@ -8,7 +8,8 @@ export const CHANNELS = [
   { id: 'projects', no: '05', name: 'Now Showing' },
   { id: 'achievements', no: '06', name: 'Awards & Orgs' },
   { id: 'experience', no: '07', name: 'History' },
-  { id: 'contact', no: '08', name: 'Get In Touch' },
+  { id: 'off-screen', no: '08', name: 'Off Screen' },
+  { id: 'contact', no: '09', name: 'Get In Touch' },
 ];
 
 // Tiny store for the active channel and static bursts.

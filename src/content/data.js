@@ -357,3 +357,43 @@ export const activities = [
     description: 'Facilitated internal recruitment and member performance assessments, coordinated Leaderless Group Discussion (LGD) sessions and the Staff of the Month program, and managed internal communication to strengthen cross-division synergy.'
   }
 ];
+
+// CH 08 Off Screen: life outside code (MC, community, leadership, music, teaching).
+// Photos live in elements/files/public/assets/images/offscreen/.
+const OS = '/assets/images/offscreen/';
+export const offScreen = {
+  intro: [
+    "Off screen, I'm usually holding a microphone: hosting podcasts and cultural events around Malang.",
+    'During KKN I was the village vice-coordinator in Desa Suru, and I finished by teaching the kids at the village school.',
+    'I also lead committees, sing in a band and help the next batch of informatics students build their first systems.',
+  ],
+  roles: [
+    { role: 'MC & Podcast Host', where: 'HMDTIF FILKOM UB' },
+    { role: 'MC & Committee', where: 'Rumah Budaya Ratna, Malang' },
+    { role: 'Village Vice-Coordinator', where: 'KKN MMD FILKOM 42, Desa Suru' },
+    { role: 'Head of Committee', where: 'Upgrading Staff Muda, HMDTIF' },
+    { role: 'Lead Vocalist', where: 'Idoobandtoo' },
+    { role: 'Teaching Assistant', where: 'Systems Analysis & Design' },
+  ],
+  skills: ['Public Speaking', 'Event Hosting', 'Leadership', 'Coordination', 'Mentoring', 'Stage Presence', 'Community Work', 'Teamwork'],
+  links: {
+    podcast: 'https://www.youtube.com/@HMDTIFFILKOMUB',
+    kkn: 'https://www.instagram.com/mmd_filkom_42_suru/',
+  },
+  photos: {
+    cutout: `${OS}cutout.webp`,
+    selfie: `${OS}selfie.webp`,
+    podcast: `${OS}podcast.webp`,
+    ratna: `${OS}rbr.webp`,
+    kkn: `${OS}kkn.webp`,
+    volunteer: `${OS}volunteer.webp`,
+    staff: `${OS}staffmuda.webp`,
+    band: `${OS}band.webp`,
+    gorOwner: `${OS}gor-owner.webp`,
+    gorCustomer: `${OS}gor-customer.webp`,
+    gorStaff: `${OS}gor-staff.webp`,
+    gorPay: `${OS}gor-pay.webp`,
+    gorReceipt: `${OS}gor-receipt.webp`,
+    gorWireframe: `${OS}gor-wireframe.webp`,
+  },
+};

@@ -4,7 +4,7 @@ import { burst } from '../lib/channels';
 import { gsap, scrollToY, SplitText, useGSAP } from '../lib/motion';
 import '../styles/contact.css';
 
-// CH 08: "Cinema" Get In Touch + "Thank you" slides, with a Win95 mail window
+// CH 09: "Cinema" Get In Touch + "Thank you" slides, with a Win95 mail window
 // and the ringing phone from "Group Project". The page ends with the TV switching off.
 const EMAIL = 'rusdiasputre@gmail.com';
 const SUBJECT = 'Hello Alief - AI Engineering Opportunities';
@@ -125,7 +125,7 @@ export default function Contact() {
         </div>
         <div className="ct-finale__dot" aria-hidden="true" />
         <footer className="ct-credits">
-          <p className="ct-credits__end">CH 08 · end of transmission</p>
+          <p className="ct-credits__end">CH 09 · end of transmission</p>
           <p>&copy; {year} Rusdiansyah Alief Prasetya. All rights reserved.</p>
           <button type="button" className="w95-btn" onClick={rewind}>⏮ Rewind to top</button>
         </footer>

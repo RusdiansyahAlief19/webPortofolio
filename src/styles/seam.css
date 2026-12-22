@@ -1,0 +1,38 @@
+/* Template seam: a band of static that passes over the cut between two channels. */
+.seam { position: relative; z-index: 40; height: 0; pointer-events: none; }
+.seam__band {
+  position: absolute; left: 0; right: 0; top: -21vh; height: 42vh; overflow: hidden; opacity: 0;
+  background: #1c1c20 var(--noise) 0 0 / 288px 288px; image-rendering: pixelated;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 34%, #000 66%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 34%, #000 66%, transparent);
+  animation: seam-static .42s steps(1) infinite;
+}
+/* Horizontal scanlines and a soft vignette so the static reads as a picture tube. */
+.seam__band::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, .45));
+}
+.seam__bar {
+  position: absolute; left: 0; right: 0; top: 0; height: 10%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .55) 45%, rgba(255, 255, 255, .7) 50%, rgba(255, 255, 255, .55) 55%, transparent);
+  mix-blend-mode: screen;
+}
+.seam__label {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 4px 14px; white-space: nowrap;
+  font: 30px / 1 var(--f-pixel); letter-spacing: .1em; color: var(--osd); background: rgba(0, 0, 0, .7);
+  text-shadow: 0 0 8px rgba(141, 255, 122, .8);
+}
+@keyframes seam-static {
+  0% { background-position: 0 0; }
+  25% { background-position: -91px 47px; }
+  50% { background-position: 63px -118px; }
+  75% { background-position: -140px -30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seam__band { animation: none; opacity: .9; }
+}
+@media (max-width: 700px) {
+  .seam__band { top: -14vh; height: 28vh; }
+  .seam__label { font-size: 22px; }
+}

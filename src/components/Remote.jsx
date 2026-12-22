@@ -5,7 +5,7 @@ import { gsap } from '../lib/motion';
 import { goToChannel } from '../lib/nav';
 
 // The hand holding a remote (from the "Group Project" template) is the menu.
-// Click it for the channel guide, or press 1-8 anywhere.
+// Click it for the channel guide, or press 1-9 anywhere.
 
 export default function Remote() {
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export default function Remote() {
         aria-label="Open the channel guide (site menu)" onClick={() => setOpen((v) => !v)}>
         <span className="remote__body">
           <img decoding="async" src={A['tv/remote-hand']} alt="" draggable="false" />
-          <span className="remote__hint">MENU ▸ 1-8</span>
+          <span className="remote__hint">MENU ▸ 1-9</span>
         </span>
       </button>
       {open && (
@@ -58,7 +58,7 @@ export default function Remote() {
               </li>
             ))}
           </ol>
-          <p>Tip: press 1 to 8 on your keyboard to switch channels.</p>
+          <p>Tip: press 1 to 9 on your keyboard to switch channels.</p>
         </div>
       )}
     </>
