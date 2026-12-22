@@ -1,22 +1,59 @@
 /* ============ CH 07 · Highlights (Y2K desktop template, shared pieces in y2k.css) ============ */
 
-/* education list in the glass window */
-.hl-edu ul { gap: calc(30 * var(--u)); }
-.hl-edu li { align-items: start; }
-.hl-edu li img { margin-top: calc(4 * var(--u)); }
-.hl-edu mark { font-size: calc(22 * var(--u)); }
-.hl-edu small { font-size: calc(16 * var(--u)); }
-.hl-edu em { display: block; margin: calc(8 * var(--u)) 0 0 calc(12 * var(--u)); font-style: normal; font-size: calc(16 * var(--u)); line-height: 1.4; color: #333; }
+/* ---------- meadow.bmp windows: Foundations stays put while a small Win95 window opens
+   over it and grows to the screen (see windowZoom in lib/y2k.js; 1.85 = WZ_STEP) ---------- */
+.wz-prev::after { content: ''; display: block; height: 150svh; }
+.wz-hold { position: sticky; top: var(--hold-top, 0px); min-height: 100svh; }
+.wz { position: relative; z-index: 1; height: calc((var(--wins) * 1.85 + 1) * 100svh); pointer-events: none; }
+.wz-prev + .wz { margin-top: -200svh; }
+.wz-stick { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.wz-win {
+  --p: 0;
+  --it: calc(var(--t) * (1 - var(--p))); --ir: calc(var(--r) * (1 - var(--p)));
+  --ib: calc(var(--b) * (1 - var(--p))); --il: calc(var(--l) * (1 - var(--p)));
+  position: absolute; inset: 0; visibility: hidden;
+}
+.wz-in { position: absolute; inset: 0; overflow: clip; clip-path: inset(var(--it) var(--ir) var(--ib) var(--il)); pointer-events: auto; }
+.wz-in > .os-page { position: absolute; inset: 0; min-height: 0; }
+.wz-frame {
+  position: absolute; pointer-events: none;
+  top: calc(var(--it) - 40px); right: calc(var(--ir) - 8px); bottom: calc(var(--ib) - 8px); left: calc(var(--il) - 8px);
+  border: 8px solid #d0d2d3; outline: 3px solid #000; box-shadow: inset 0 0 0 2px #000;
+}
+.wz-frame span { position: absolute; inset: 0 0 auto; height: 32px; padding: 3px 10px; background: #1700d1; color: #fff; font: 22px/1.2 var(--f-pixel, monospace); white-space: nowrap; overflow: hidden; }
+
+/* phones, short screens and reduced motion: ordinary stacked pages */
+@media (max-width: 900px), (max-height: 559px), (prefers-reduced-motion: reduce) {
+  .wz-prev::after, .wz-frame { display: none; }
+  .wz-hold, .wz-stick, .wz-win, .wz-in, .wz-in > .os-page { position: relative; }
+  .wz-hold { top: 0; }
+  .wz, .wz-stick { height: auto; }
+  .wz-prev + .wz { margin-top: 0; }
+  .wz { pointer-events: auto; }
+  .wz-win { visibility: visible; }
+  .wz-in { clip-path: none; }
+  .wz-in > .os-page { min-height: 100svh; }
+}
+
+/* ---------- foundations: SMK Telkom to Informatics ---------- */
+.hl-path svg { width: 100%; height: 100%; overflow: visible; }
+.hl-path path { fill: none; stroke: #1700d1; stroke-width: 4; stroke-dasharray: 10 9; stroke-linecap: round; }
+.hl-path .hl-path__head { stroke-dasharray: none; stroke-width: 5; stroke-linejoin: round; }
+.hl-edu2 .os-win__body { display: grid; align-content: center; gap: calc(8 * var(--u)); font-size: calc(19 * var(--u)); }
+.hl-edu2 p { margin: 0; }
+.hl-edu2 b { display: inline-block; min-width: 6.2em; color: #1700d1; }
 
 /* research window: the button leads to the BSARec slide */
 .hl-res .w95-btn { font-size: max(13px, calc(17 * var(--u))); margin-top: calc(4 * var(--u)); }
 
-/* project icons floating on the glitter */
+/* ---------- project icons floating on the glitter, 3D stickers behind them ---------- */
+.os-3d { pointer-events: auto; }
+.os-3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 .hl-proj button { display: grid; justify-items: center; gap: calc(10 * var(--u)); width: 100%; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
 .hl-proj__thumb {
   display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #fff; border-radius: calc(16 * var(--u));
   box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, .85), 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(255, 62, 254, .25);
-  transition: transform .3s cubic-bezier(.2, .9, .25, 1.4), box-shadow .3s;
+  transition: box-shadow .3s;
 }
 .hl-proj__thumb--fire {
   display: grid; place-content: center; text-align: center; color: #fff; font-size: calc(16 * var(--u)); letter-spacing: .08em; text-transform: uppercase;
@@ -25,39 +62,69 @@
 .hl-proj__thumb--fire b { display: block; font: 400 calc(46 * var(--u)) / 1 'Arimo', Arial, sans-serif; letter-spacing: -.02em; }
 .hl-proj__label { font-size: calc(18 * var(--u)); text-shadow: 0 1px 3px #000; white-space: nowrap; }
 .hl-proj button:hover .hl-proj__thumb, .hl-proj button:focus-visible .hl-proj__thumb {
-  transform: translateY(-6px) rotate(-3deg) scale(1.04);
-  box-shadow: 0 0 0 calc(3 * var(--u)) #ff8dfe, 0 calc(18 * var(--u)) calc(34 * var(--u)) rgba(255, 62, 254, .45);
+  box-shadow: 0 0 0 calc(3 * var(--u)) #ff8dfe, 0 calc(18 * var(--u)) calc(34 * var(--u)) rgba(255, 62, 254, .55);
 }
 .hl-proj button:focus-visible { outline: 3px dashed #ff8dfe; outline-offset: 8px; }
+.hl-lede { pointer-events: none; }
 .hl-lede p { margin: 0; color: #fff; text-align: center; font-size: calc(21 * var(--u)); line-height: 1.45; }
 
-/* result, log and stats windows */
-.hl-result .os-win__body { font-size: calc(15 * var(--u)); }
-.hl-result b { display: block; font: 400 calc(32 * var(--u)) / 1.1 'Arimo', Arial, sans-serif; color: #1700d1; letter-spacing: .02em; }
-.hl-log .os-win__body { padding-top: calc(18 * var(--u)); }
-.hl-log p { margin: 0 0 .5em; font: calc(21 * var(--u)) / 1.05 var(--f-pixel); color: #0a6b16; }
-.hl-log p::before { content: '> '; }
-.hl-stats .os-win__body { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); align-content: center; }
-.hl-stat {
-  padding: calc(14 * var(--u)) calc(10 * var(--u)); text-align: center; background: #fff;
+/* ---------- DNA: MCC compare ---------- */
+.hl-mcc { display: grid; gap: calc(8 * var(--u)); }
+.hl-mcc__row { display: grid; grid-template-columns: 7.2em 1fr 3em; align-items: center; gap: .6em; padding: .25em .4em; border: 0; background: transparent; font: inherit; font-size: calc(16 * var(--u)); text-align: left; cursor: pointer; }
+.hl-mcc__row[aria-pressed='true'] { background: #fdff00; box-shadow: inset 0 0 0 2px #111; }
+.hl-mcc__row:hover { background: #ffffa4; }
+.hl-mcc__bar { height: calc(16 * var(--u)); background: #e3e3e3; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+.hl-mcc__bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #1700d1 0 calc(10 * var(--u)), #2e1eff calc(10 * var(--u)) calc(12 * var(--u))); transition: width .5s cubic-bezier(.2, .9, .25, 1.2); }
+.hl-mcc__row[aria-pressed='true'] .hl-mcc__bar i { background: repeating-linear-gradient(90deg, #ed1c24 0 calc(10 * var(--u)), #ff5a60 calc(10 * var(--u)) calc(12 * var(--u))); }
+.hl-mcc__row b { font: 400 calc(22 * var(--u)) / 1 'Arimo', Arial, sans-serif; }
+.hl-mcc__note { margin: calc(4 * var(--u)) 0 0; font-size: calc(14 * var(--u)); color: #444; animation: hl-in .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+/* ---------- PhagOS: clickable alert log ---------- */
+.hl-log .os-win__body { display: grid; align-content: start; gap: calc(6 * var(--u)); padding-top: calc(14 * var(--u)); }
+.hl-log button { padding: .3em .5em; border: 0; background: transparent; text-align: left; font: calc(21 * var(--u)) / 1.05 var(--f-pixel, monospace); color: #0a6b16; cursor: pointer; }
+.hl-log button::before { content: '> '; }
+.hl-log button:hover { background: #e9ffe9; }
+.hl-log button[aria-pressed='true'] { background: #0a6b16; color: #fff; }
+.hl-say { display: block; animation: hl-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes hl-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+
+/* ---------- Karhutla: stat tiles that flip ---------- */
+.hl-stats .os-win__body { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); align-content: center; perspective: 900px; }
+.hl-stat { position: relative; display: grid; min-height: calc(110 * var(--u)); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .4, 1); }
+.hl-stat:hover, .hl-stat:focus-visible, .hl-stat.is-open { transform: rotateY(180deg); }
+.hl-stat__face {
+  grid-area: 1 / 1; display: grid; place-content: center; padding: calc(10 * var(--u)); text-align: center; background: #fff; backface-visibility: hidden;
   box-shadow: inset calc(-3 * var(--u)) calc(-3 * var(--u)) #c3c3c3, inset calc(3 * var(--u)) calc(3 * var(--u)) #5d5d5d;
 }
-.hl-stat b { display: block; font: 400 calc(36 * var(--u)) / 1.05 'Arimo', Arial, sans-serif; color: #1700d1; }
-.hl-stat span { display: block; margin-top: calc(6 * var(--u)); font-size: calc(13 * var(--u)); letter-spacing: .05em; text-transform: uppercase; }
+.hl-stat__face b { display: block; font: 400 calc(36 * var(--u)) / 1.05 'Arimo', Arial, sans-serif; color: #1700d1; }
+.hl-stat__face > span { display: block; margin-top: calc(6 * var(--u)); font-size: calc(13 * var(--u)); letter-spacing: .05em; text-transform: uppercase; }
+.hl-stat__back { transform: rotateY(180deg); background: #fdff00; font-size: calc(14 * var(--u)); line-height: 1.35; }
 
-/* phones and short screens: the artboard is a column (see y2k.css) */
+/* ---------- PULIH: what changed between two bulletins ---------- */
+.hl-diff p { margin: 0 0 calc(10 * var(--u)); font-size: calc(19 * var(--u)); animation: hl-in .4s both; }
+.hl-diff mark { background: #fdff00; box-shadow: 0 0 0 2px #fdff00; }
+.hl-diff .w95-btn { font-size: max(12px, calc(15 * var(--u))); }
+
+/* ---------- phones and short screens: the artboard is a column (see y2k.css) ---------- */
 @media (max-width: 900px), (max-height: 559px) {
+  .os-3d { display: none; }
+  .hl-path { display: none; }
   .hl-intro .os-art { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 26px 14px; }
   .hl-intro .os-title, .hl-lede { flex-basis: 100%; }
   .hl-proj { width: 42%; max-width: 200px; }
   .hl-proj__label { font-size: 14px; }
   .hl-proj__thumb--fire b { font-size: 34px; }
   .hl-lede p { font-size: 16px; }
-  .hl-edu mark { font-size: 17px; }
-  .hl-edu small, .hl-edu em { font-size: 14px; }
+  .hl-edu2 .os-win__body { font-size: 14px; }
   .hl-stats .os-win__body { gap: 10px; }
-  .hl-stat b { font-size: 26px; }
-  .hl-stat span { font-size: 11px; }
-  .hl-log p { font-size: 18px; }
-  .hl-result b { font-size: 26px; }
+  .hl-stat { min-height: 96px; }
+  .hl-stat__face b { font-size: 26px; }
+  .hl-stat__face > span { font-size: 11px; }
+  .hl-stat__back { font-size: 12px; }
+  .hl-log button { font-size: 18px; }
+  .hl-mcc__row { font-size: 14px; }
+  .hl-mcc__row b { font-size: 18px; }
+  .hl-mcc__bar { height: 12px; }
+  .hl-mcc__note { font-size: 12px; }
+  .hl-diff p { font-size: 15px; }
 }

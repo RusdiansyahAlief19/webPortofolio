@@ -5,8 +5,9 @@ import { gsap, ScrollTrigger, useGSAP, reducedMotion, playWhileVisible } from '.
 import { goToChannel } from '../lib/nav';
 import '../styles/desk.css';
 
-// CH 03 + CH 04: "Brainstorming Session" template: a meadow desktop with
-// manila folders, browser windows and a beige computer (in real 3D).
+// CH 03 About + CH 08 Skills: "Brainstorming Session" template: a meadow desktop with
+// manila folders, browser windows and a beige computer (in real 3D). One component,
+// rendered twice: <Desk part="about" /> and <Desk part="skills" />.
 
 const projectsFor = (skill) => {
   const terms = skillAliases[skill];
@@ -33,8 +34,8 @@ const STARS = Array.from({ length: 14 }, (_, i) => ({
 
 const POLAROIDS = [
   { src: '/assets/images/profil tengah.jpeg', rot: -8, pos: { left: '8%', top: '10%' } },
-  { src: '/assets/images/profile.jpg', rot: 6, pos: { left: '44%', top: '30%' } },
-  { src: '/assets/images/DSC_2098.JPG', rot: -3, pos: { left: '12%', top: '56%' } },
+  { src: '/assets/images/about/curly.webp', focus: '50% 28%', rot: 6, pos: { left: '44%', top: '30%' } },
+  { src: '/assets/images/about/shades.webp', focus: '50% 22%', rot: -3, pos: { left: '12%', top: '56%' } },
 ];
 
 const ABOUT_CARDS = [
@@ -81,7 +82,7 @@ function UsageDialog({ skill, onClose }) {
   );
 }
 
-export default function Desk() {
+export default function Desk({ part }) {
   const root = useRef(null);
   const pcBox = useRef(null);
   const pcApi = useRef(null);
@@ -90,6 +91,7 @@ export default function Desk() {
 
   // 3D computer, loaded once the fonts are in (its screen is drawn with VT323).
   useEffect(() => {
+    if (part !== 'skills') return undefined;
     let api;
     let cancelled = false;
     (document.fonts?.load('32px VT323') ?? Promise.resolve()).then(() => import('../three/RetroComputer.js')).then(({ mountRetroComputer }) => {
@@ -101,12 +103,13 @@ export default function Desk() {
       api.setScreen({ title: `C:\\SKILLS\\${g.category.toUpperCase()}`, lines: g.skills });
     });
     return () => { cancelled = true; api?.dispose(); pcApi.current = null; };
-  }, []);
+  }, [part]);
 
   useGSAP(() => {
     const q = gsap.utils.selector(root);
+    const about = part === 'about';
     // Screen follows the window in view.
-    q('.dwin[data-cat]').forEach((win) => {
+    if (!about) q('.dwin[data-cat]').forEach((win) => {
       ScrollTrigger.create({
         trigger: win, start: 'top 60%', end: 'bottom 40%',
         onToggle: (s) => {
@@ -118,7 +121,7 @@ export default function Desk() {
         },
       });
     });
-    ScrollTrigger.create({
+    if (!about) ScrollTrigger.create({
       trigger: q('#skills')[0], start: 'top bottom', end: 'bottom top',
       onUpdate: (s) => pcApi.current?.setTurn(-0.75 + s.progress * 1.5),
     });
@@ -132,6 +135,20 @@ export default function Desk() {
       gsap.to(s, { yPercent: -260 * Number(s.dataset.depth), ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } });
       twinkles.push(gsap.to(s, { opacity: 0.35, scale: 0.8, duration: gsap.utils.random(1.2, 2.6), yoyo: true, repeat: -1, ease: 'sine.inOut', delay: gsap.utils.random(0, 2) }));
     });
+
+    playWhileVisible(root.current, twinkles);
+    if (!about) {
+      // Windows open like an OS would: from a point, with a little overshoot.
+      q('.dwin[data-cat]').forEach((w, i) => {
+        gsap.from(w, {
+          scale: 0.4, opacity: 0, rotation: i % 2 ? 6 : -6, x: i % 2 ? 120 : -120, transformOrigin: i % 2 ? '100% 0%' : '0% 0%', ease: 'back.out(1.4)',
+          scrollTrigger: { trigger: w, start: 'top 95%', end: 'top 55%', scrub: 1 },
+        });
+      });
+      playWhileVisible(q('#skills')[0], q('.skill-sticker').map((s) => gsap.to(s, { rotation: '+=12', y: -14, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })));
+      gsap.from(q('.desk-loaded'), { scale: 0, rotation: -10, ease: 'back.out(2)', duration: 0.6, scrollTrigger: { trigger: q('.desk-loaded')[0], start: 'top 85%' } });
+      return;
+    }
 
     // The open folder flies in, then photos drop onto it and the paper writes itself.
     const mm = gsap.matchMedia();
@@ -160,21 +177,10 @@ export default function Desk() {
       y: 220, rotationX: -70, rotation: (i) => [-9, 4, -5][i], opacity: 0, transformOrigin: '50% 100%', stagger: 0.15, ease: 'back.out(1.3)',
       scrollTrigger: { trigger: q('.tabcards')[0], start: 'top 90%', end: 'top 45%', scrub: 1 },
     });
-
-    // Windows open like an OS would: from a point, with a little overshoot.
-    q('.dwin[data-cat]').forEach((w, i) => {
-      gsap.from(w, {
-        scale: 0.4, opacity: 0, rotation: i % 2 ? 6 : -6, x: i % 2 ? 120 : -120, transformOrigin: i % 2 ? '100% 0%' : '0% 0%', ease: 'back.out(1.4)',
-        scrollTrigger: { trigger: w, start: 'top 95%', end: 'top 55%', scrub: 1 },
-      });
-    });
-    playWhileVisible(root.current, twinkles);
-    playWhileVisible(q('#skills')[0], q('.skill-sticker').map((s) => gsap.to(s, { rotation: '+=12', y: -14, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })));
-    gsap.from(q('.desk-loaded'), { scale: 0, rotation: -10, ease: 'back.out(2)', duration: 0.6, scrollTrigger: { trigger: q('.desk-loaded')[0], start: 'top 85%' } });
-  }, { scope: root });
+  }, { scope: root, dependencies: [part] });
 
   return (
-    <div className="desk" ref={root}>
+    <div className={`desk desk--${part}`} ref={root}>
       <div className="desk-sky" aria-hidden="true">
         <img decoding="async" className="desk-sky__img" src={A['desk/meadow']} alt="" />
         {STARS.map((s, i) => (
@@ -184,7 +190,7 @@ export default function Desk() {
         <img decoding="async" className="desk-halftone" src={A['desk/halftone']} alt="" />
       </div>
 
-      <section id="about" className="channel desk-sec">
+      {part === 'about' && <section id="about" className="channel desk-sec">
         <DeskTitle script="hello there" sub="Informatics Engineering student at Universitas Brawijaya.">About Me</DeskTitle>
         <div className="folder-wrap">
           <div className="folder">
@@ -192,7 +198,7 @@ export default function Desk() {
             <div className="folder__left">
               {POLAROIDS.map((p) => (
                 <figure key={p.src} className="polaroid" style={{ ...p.pos, '--rot': `${p.rot}deg` }}>
-                  <img decoding="async" src={p.src} alt="Rusdiansyah Alief Prasetya" />
+                  <img decoding="async" src={p.src} alt="Rusdiansyah Alief Prasetya" style={p.focus && { objectPosition: p.focus }} />
                 </figure>
               ))}
             </div>
@@ -213,9 +219,9 @@ export default function Desk() {
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section id="skills" className="channel desk-sec">
+      {part === 'skills' && <section id="skills" className="channel desk-sec">
         <DeskTitle script="my toolbox" sub="Programming, frameworks, systems design, AI & security, and soft skills.">Skills & Technical Stacks</DeskTitle>
         <div className="skills">
           <div className="skills__pc">
@@ -247,7 +253,7 @@ export default function Desk() {
           </div>
         </div>
         {openSkill && <div className="msg-layer"><UsageDialog skill={openSkill} onClose={() => setOpenSkill(null)} /></div>}
-      </section>
+      </section>}
     </div>
   );
 }

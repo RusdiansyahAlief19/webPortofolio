@@ -1,4 +1,4 @@
-/* ============ CH 08 · Off Screen ("Y2K desktop" template) ============
+/* ============ CH 04 · Off Screen ("Y2K desktop" template) ============
    Slides are laid out on the template's 1440 x 810 artboard: --u is one artboard unit.
    The template's window, frame and pill pictures arrive as CSS variables (--y2k-*). */
 .os { position: relative; color: #111; font-family: 'Arimo', Arial, Helvetica, sans-serif; background: #f7f7f5; }
@@ -17,6 +17,25 @@
   width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
   rotate: var(--r, 0deg);
 }
+/* Floating pieces (El float): the .os-fl wrapper holds position, rotation, pointer
+   parallax (--pd) and a slow drift (--fa px, --ft period); GSAP only moves the piece inside. */
+@property --fy { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes os-float { from { --fy: -1; } to { --fy: 1; } }
+@media (min-width: 901px) and (min-height: 560px) {
+  .os-fl {
+    position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+    translate: calc(var(--mx, 0) * var(--pd, 6) * -2px) calc(var(--my, 0) * var(--pd, 6) * -2px + var(--fy) * var(--fa, 7) * 1px);
+    rotate: calc(var(--r, 0deg) + var(--fy) * .5deg);
+    animation: os-float var(--ft, 3s) ease-in-out var(--fdl, 0s) infinite alternate paused;
+  }
+  .os-live .os-fl { animation-play-state: running; }
+  .os-fl > .os-el { position: relative; left: 0; top: 0; rotate: none; }
+  .os-fl > [data-drag] { cursor: grab; }
+  .os-fl > [data-drag]:active { cursor: grabbing; }
+}
+@media (max-width: 900px), (max-height: 559px) { .os-fl { display: contents; } }
+@media (prefers-reduced-motion: reduce) { .os-fl { animation: none; } }
+
 /* Decorative layers drift with the pointer at their own depth (--d). */
 .os-deco, .os-par {
   translate: calc(var(--mx, 0) * var(--d, 0) * 2px) calc(var(--my, 0) * var(--d, 0) * 2px);
@@ -205,6 +224,21 @@
 .os-show.is-pinned .os-slide { position: absolute; inset: 0; min-height: 0; padding-bottom: 46px; }
 .os-show.is-pinned .os-art { width: min(100vw, (100svh - 46px) * 16 / 9); }
 .os-show.is-pinned .os-art, .os-show.is-pinned .os-slide { will-change: transform; }
+/* transition="window": each slide opens out of a Win95 window. One number, --p (0 to 1),
+   drives both the clip and the frame, so they cannot drift apart. */
+.os-wframe { display: none; }
+.os-show--window .os-slide, .os-show--window .os-wframe {
+  --p: 1;
+  --it: calc(var(--t, 0px) * (1 - var(--p))); --ir: calc(var(--r, 0px) * (1 - var(--p)));
+  --ib: calc(var(--b, 0px) * (1 - var(--p))); --il: calc(var(--l, 0px) * (1 - var(--p)));
+}
+.os-show--window.is-pinned .os-slide { clip-path: inset(var(--it) var(--ir) var(--ib) var(--il)); }
+.os-show--window.is-pinned .os-wframe { display: block; position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.os-wframe__box {
+  position: absolute; top: calc(var(--it) - 40px); right: calc(var(--ir) - 8px); bottom: calc(var(--ib) - 8px); left: calc(var(--il) - 8px);
+  border: 8px solid #d0d2d3; outline: 3px solid #000; box-shadow: inset 0 0 0 2px #000;
+}
+.os-wframe__box span { position: absolute; inset: 0 0 auto; height: 32px; padding: 3px 10px; background: #1700d1; color: #fff; font: 22px/1.2 var(--f-pixel, 'VT323', monospace); white-space: nowrap; overflow: hidden; }
 .os-show.is-pinned .os-task {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; height: 46px; display: flex; align-items: center; gap: 4px;
   padding: 5px 240px 5px 6px; background: #c3c3c3; border-top: 2px solid #fff; box-shadow: inset 0 1px #dfdfdf, 0 -1px #8c8c8c;

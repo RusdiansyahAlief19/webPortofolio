@@ -1,7 +1,7 @@
 import { A } from '../assets';
-import { gsap } from './motion';
+import { Draggable, gsap, reducedMotion } from './motion';
 
-// Shared helpers for the channels built from the Y2K desktop template (CH 07, CH 08).
+// Shared helpers for the channels built from the Y2K desktop template (CH 04, CH 07).
 export const DESK = '(min-width: 901px) and (min-height: 560px)';
 export const Y = (n) => A[`y2k/${n}`];
 
@@ -40,10 +40,87 @@ export function enterTimeline(slide) {
   return tl;
 }
 
-// Pages marked .os-reveal assemble while they scroll in (scrubbed).
-export function revealPages(pages) {
+// Pages marked .os-reveal assemble while they scroll in (scrubbed). `trigger` replaces
+// the page as the scroll reference (for pages that stick in place).
+export function revealPages(pages, trigger) {
   pages.forEach((page) => {
     const tl = enterTimeline(page).pause();
-    gsap.fromTo(tl, { progress: 0 }, { progress: 1, ease: 'none', scrollTrigger: { trigger: page, start: 'top 80%', end: 'top 10%', scrub: 0.8 } });
+    gsap.fromTo(tl, { progress: 0 }, { progress: 1, ease: 'none', scrollTrigger: { trigger: trigger ?? page, start: 'top 80%', end: 'top 10%', scrub: 0.8 } });
   });
+}
+
+// The meadow.bmp transition: in a .wz section, each .wz-win is a full-screen page seen
+// through a small Win95 window that pops up over the page before, then grows until it is
+// the screen while the page's own pieces fly in. 1 unit of the timeline = 1 screen of
+// scroll; WZ_STEP must match the section height in the CSS.
+export const WZ_STEP = 1.85;
+export function windowZoom(section) {
+  const hold = section.previousElementSibling?.querySelector('.wz-hold');
+  const fit = () => hold?.style.setProperty('--hold-top', `${Math.min(0, innerHeight - hold.offsetHeight)}px`);
+  const watch = hold && new ResizeObserver(fit);
+  if (hold) { fit(); watch.observe(hold); }
+  const wins = gsap.utils.toArray('.wz-win', section);
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+  });
+  wins.forEach((win, i) => {
+    const at = i * WZ_STEP;
+    tl.fromTo(win, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.25, ease: 'back.out(1.6)' }, at)
+      .fromTo(win, { '--p': 0 }, { '--p': 1, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, at + 0.3)
+      .fromTo(win.querySelector('.os-page__bg'), { scale: 1.5 }, { scale: 1, duration: 1 }, at)
+      .fromTo(enterTimeline(win.querySelector('.os-page')).pause(), { progress: 0 }, { progress: 1, duration: 0.55 }, at + 0.78);
+  });
+  tl.set({}, {}, wins.length * WZ_STEP);
+  return () => watch?.disconnect();
+}
+
+const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+// The pointer, eased, as --mx / --my (-0.5 to 0.5) on `el`: floating pieces and
+// decorations shift by their own depth.
+export function pointerVars(el) {
+  if (!finePointer() || reducedMotion()) return () => {};
+  const p = { x: 0, y: 0 };
+  const write = () => { el.style.setProperty('--mx', p.x.toFixed(3)); el.style.setProperty('--my', p.y.toFixed(3)); };
+  const qx = gsap.quickTo(p, 'x', { duration: 0.9, ease: 'power3', onUpdate: write });
+  const qy = gsap.quickTo(p, 'y', { duration: 0.9, ease: 'power3', onUpdate: write });
+  const move = (e) => { qx(e.clientX / innerWidth - 0.5); qy(e.clientY / innerHeight - 0.5); };
+  el.addEventListener('pointermove', move);
+  return () => el.removeEventListener('pointermove', move);
+}
+
+// Brings an artboard to life: floating pieces drift only while their page is on screen,
+// photos tilt in 3D under the pointer, and windows and photos can be dragged around
+// (mouse only, on the desktop layout).
+export function livePieces(root) {
+  const io = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('os-live', e.isIntersecting)));
+  root.querySelectorAll('.os-page, .os-show, .os-desk').forEach((el) => io.observe(el));
+  const undo = [() => io.disconnect()];
+  if (!finePointer() || reducedMotion() || !window.matchMedia(DESK).matches) return () => undo.forEach((f) => f());
+
+  undo.push(pointerVars(root));
+  root.querySelectorAll('[data-tilt]').forEach((el) => {
+    gsap.set(el, { transformPerspective: 900 });
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
+    const move = (e) => {
+      const b = el.getBoundingClientRect();
+      ry(((e.clientX - b.left) / b.width - 0.5) * 26);
+      rx(((e.clientY - b.top) / b.height - 0.5) * -26);
+    };
+    const leave = () => gsap.to(el, { rotationX: 0, rotationY: 0, duration: 1.1, ease: 'elastic.out(1, .4)', overwrite: 'auto' });
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    undo.push(() => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); });
+  });
+  let top = 50;
+  const drags = Draggable.create(root.querySelectorAll('[data-drag]'), {
+    type: 'x,y',
+    minimumMovement: 4,
+    onPress() { const w = this.target.closest('.os-fl') ?? this.target; w.style.zIndex = ++top; gsap.to(this.target, { scale: 1.04, duration: 0.2 }); },
+    onRelease() { gsap.to(this.target, { scale: 1, duration: 0.6, ease: 'elastic.out(1, .5)' }); },
+  });
+  undo.push(() => drags.forEach((d) => d.kill()));
+  return () => undo.forEach((f) => f());
 }

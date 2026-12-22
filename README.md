@@ -14,11 +14,11 @@ It plays like an old TV: scroll (or press the remote) to flip through nine chann
 | 01 | Tune In | Who I am, in giant type on a TV full of static |
 | 02 | AI Focus | RAG systems, NLP and recommender research, computer vision |
 | 03 | About Me | A folder of photos and notes on a meadow desktop |
-| 04 | Skills | A 3D retro computer and draggable windows of tools |
+| 04 | Off Screen | Life outside code on a Y2K desktop: a Paint canvas you can draw on, podcast and stage hosting, KKN, volunteering, singing with friends, leadership, mentoring and teaching |
 | 05 | Now Showing | Every project, screened in a 3D cinema |
 | 06 | Awards & Orgs | Win95 dialogs for awards and organizations |
-| 07 | Highlights | SMK Telkom Malang and Brawijaya, work history led by the research internship, then five project slides: DNA-binding protein prediction, BSARec, PhagOS, Karhutla IDC and PULIH |
-| 08 | Off Screen | Life outside code on a Y2K desktop: a Paint canvas you can draw on, podcast and stage hosting, KKN, band, leadership, mentoring and teaching |
+| 07 | Highlights | From SMK Telkom Malang to Informatics at Brawijaya, work history led by the research internship, throwable 3D stickers, then five interactive project slides: DNA-binding protein prediction, BSARec, PhagOS, Karhutla IDC and PULIH. Pages open from small windows that grow to fill the screen |
+| 08 | Skills | A 3D retro computer and draggable windows of tools |
 | 09 | Get In Touch | Contact links, an email window and the closing credits |
 
 Press **1 to 9** on the keyboard, or open the remote in the corner, to jump to any channel.

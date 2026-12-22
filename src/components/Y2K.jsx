@@ -1,16 +1,31 @@
 import { useEffect, useRef } from 'react';
 import { addScrollResolver, gsap, playWhileVisible, reducedMotion, ScrollTrigger, scrollToY, useGSAP } from '../lib/motion';
-import { DESK, enterTimeline, offsetIn, Y } from '../lib/y2k';
+import { DESK, enterTimeline, offsetIn, pointerVars, Y } from '../lib/y2k';
 import '../styles/y2k.css';
 
 // Building blocks of the Y2K desktop template, placed on its 1440 x 810 artboard.
 // Every piece takes artboard coordinates (x, y, w, h, r in degrees). On phones the
 // artboard becomes a column and the coordinates are ignored.
 
-export function El({ x, y, w, h, r, z, as: Tag = 'div', className = '', style, children, ...rest }) {
-  const vars = { '--x': x, '--y': y, '--w': w, '--h': h, zIndex: z, ...style };
-  if (r) vars['--r'] = `${r}deg`;
-  return <Tag className={`os-el ${className}`} style={vars} {...rest}>{children}</Tag>;
+// float (px of drift) wraps the piece in .os-fl: the wrapper takes the position and
+// rotation and runs two CSS-only motions (pointer parallax and a slow drift), so the
+// piece itself stays free for GSAP (entrance, 3D tilt, drag). GSAP folds CSS translate
+// and rotate into its own transform, which is why the two must live on different elements.
+export function El({ x, y, w, h, r, z, float, depth = 6, as: Tag = 'div', className = '', style, children, ...rest }) {
+  const vars = { '--x': x, '--y': y, '--w': w, '--h': h, ...style };
+  if (!float) {
+    vars.zIndex = z;
+    if (r) vars['--r'] = `${r}deg`;
+    return <Tag className={`os-el ${className}`} style={vars} {...rest}>{children}</Tag>;
+  }
+  const seed = Math.abs(Math.round((x ?? 0) * 7 + (y ?? 0) * 13)) % 97;
+  const wrap = { '--x': x, '--y': y, zIndex: z, '--fa': float === true ? 7 : float, '--pd': depth, '--ft': `${2.3 + (seed % 13) / 10}s`, '--fdl': `${-(seed % 31) / 10}s` };
+  if (r) wrap['--r'] = `${r}deg`;
+  return (
+    <div className="os-fl" style={wrap}>
+      <Tag className={`os-el ${className}`} style={vars} {...rest}>{children}</Tag>
+    </div>
+  );
 }
 
 export function Deco({ n, d = 1, className = '', ...pos }) {
@@ -38,12 +53,12 @@ export function Title({ cap, lines, label, color, size = 120, ...pos }) {
 }
 
 export function Bubble({ tone = 'green', tail = 'bl', children, ...pos }) {
-  return <El {...pos} className={`os-bubble os-bubble--${tone} os-tail--${tail}`} data-anim="pop"><p>{children}</p></El>;
+  return <El float={6} depth={8} {...pos} className={`os-bubble os-bubble--${tone} os-tail--${tail}`} data-anim="pop"><p>{children}</p></El>;
 }
 
 export function Pill({ tone, children, cursor = 'hand', ...pos }) {
   return (
-    <El {...pos} className={`os-pill os-pill--${tone}`} data-anim="drop" data-click="">
+    <El float={5} depth={10} {...pos} className={`os-pill os-pill--${tone}`} data-anim="drop" data-click="">
       <span>{children}</span>
       {cursor && <img className="os-pill__cursor" src={Y(cursor)} alt="" aria-hidden="true" draggable="false" />}
     </El>
@@ -55,7 +70,7 @@ export function Photo({ src, alt, pos: objPos, fit, kind = 'frame', caption, ...
   if (objPos) style.objectPosition = objPos;
   if (fit) style.objectFit = fit;
   return (
-    <El {...pos} as="figure" className={`os-photo os-photo--${kind}${fit === 'contain' ? ' os-photo--contain' : ''}`} data-anim="rise">
+    <El float={8} depth={12} {...pos} as="figure" className={`os-photo os-photo--${kind}${fit === 'contain' ? ' os-photo--contain' : ''}`} data-anim="rise" data-tilt="" data-drag="">
       <img src={src} alt={alt} loading="lazy" decoding="async" style={style} />
       {caption && <figcaption>{caption}</figcaption>}
     </El>
@@ -65,7 +80,7 @@ export function Photo({ src, alt, pos: objPos, fit, kind = 'frame', caption, ...
 // Win95 windows drawn with the template's own window pictures as 9-slice frames.
 export function Win({ kind = 'bar', title, children, className = '', ...pos }) {
   return (
-    <El {...pos} className={`os-win os-win--${kind} ${className}`} data-anim="win">
+    <El float={4} depth={5} {...pos} className={`os-win os-win--${kind} ${className}`} data-anim="win" data-drag="">
       {title && <span className="os-win__title">{title}</span>}
       <div className="os-win__body">{children}</div>
     </El>
@@ -99,10 +114,13 @@ export function Page({ id, bg, className = '', children, art = true, ...rest }) 
 }
 
 // A pinned slideshow: the hand cursor clicks each slide's label pill and the next slide
-// opens out of that click (a growing circle) while the old one sinks back. A Win95
-// taskbar jumps between slides. Phones get the slides stacked, each assembling once.
-//   slides: [{ id, bg, icon, task }]   render: (id) => the slide's artboard pieces
-export function SlideShow({ slides: list, render, label }) {
+// opens out of that click while the old one sinks back: as a growing circle, or with
+// transition="window" as a small Win95 window (titled slide.file) that pops up and grows
+// until it is the screen. A Win95 taskbar jumps between slides. Phones get the slides
+// stacked, each assembling once.
+//   slides: [{ id, bg, icon, task, file }]   render: (id) => the slide's artboard pieces
+export function SlideShow({ slides: list, render, label, transition = 'circle' }) {
+  const win = transition === 'window';
   const root = useRef(null);
   const st = useRef(null);
   const tlRef = useRef(null);
@@ -147,12 +165,8 @@ export function SlideShow({ slides: list, render, label }) {
       }
 
       root.current.classList.add('is-pinned');
-      const fine = window.matchMedia('(pointer: fine)').matches;
-      const onMove = (e) => {
-        root.current.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
-        root.current.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
-      };
-      if (fine) root.current.addEventListener('pointermove', onMove);
+      const stopPointer = pointerVars(root.current);
+      const frames = q('.os-wframe');
 
       // Where each slide's label sits: the next slide opens out of it.
       const origin = (s) => {
@@ -179,6 +193,32 @@ export function SlideShow({ slides: list, render, label }) {
         const o = origin(s);
         const hand = s.querySelector('[data-click] .os-pill__cursor');
         if (hand) tl.to(hand, { scale: 0.8, x: -4, y: 4, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' });
+        if (win) {
+          // The closed window sits around the click, kept inside the screen.
+          const box = () => {
+            const p = origin(s);
+            const W = innerWidth * 0.36;
+            const H = innerHeight * 0.42;
+            const cx = gsap.utils.clamp(W / 2 + 16, innerWidth - W / 2 - 16, p.x);
+            const cy = gsap.utils.clamp(H / 2 + 56, innerHeight - H / 2 - 60, p.y);
+            return { l: cx - W / 2, r: innerWidth - cx - W / 2, t: cy - H / 2, b: innerHeight - cy - H / 2, cx, cy };
+          };
+          const pair = [next, frames[i + 1]];
+          tl.set(pair, {
+            visibility: 'visible', '--p': 0,
+            '--l': () => `${box().l}px`, '--r': () => `${box().r}px`, '--t': () => `${box().t}px`, '--b': () => `${box().b}px`,
+            transformOrigin: () => `${box().cx}px ${box().cy}px`,
+          })
+            .fromTo(pair, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.22, ease: 'back.out(1.6)' })
+            .fromTo(next.querySelector('.os-page__bg'), { scale: 1.45 }, { scale: 1, duration: 0.9 }, '<')
+            .fromTo(pair, { '--p': 0 }, { '--p': 1, duration: 0.62, ease: 'power2.inOut', immediateRender: false }, '>0.04')
+            .to(s.querySelector('.os-art'), { scale: 0.93, duration: 0.62, ease: 'power2.inOut', transformOrigin: `${o.x}px ${o.y}px` }, '<')
+            .to(s.querySelector('.os-slide__shade'), { opacity: 0.6, duration: 0.62 }, '<')
+            .add(enterTimeline(next), '<0.48')
+            .set([s, frames[i]], { visibility: 'hidden' })
+            .set(frames[i + 1], { visibility: 'hidden' });
+          return;
+        }
         tl.set(next, { visibility: 'visible' })
           .fromTo(next, { clipPath: () => { const p = origin(s); return `circle(0px at ${p.x}px ${p.y}px)`; } },
             { clipPath: () => { const p = origin(s); return `circle(${R()}px at ${p.x}px ${p.y}px)`; }, duration: 0.75, ease: 'power2.inOut' })
@@ -196,20 +236,21 @@ export function SlideShow({ slides: list, render, label }) {
       return () => {
         st.current = null; tlRef.current = null;
         root.current?.classList.remove('is-pinned');
-        root.current?.removeEventListener('pointermove', onMove);
+        stopPointer();
       };
     });
   }, { scope: root });
 
   return (
-    <div className="os-show" ref={root}>
-      {list.map((s, i) => (
-        <section key={s.id} id={s.id} className={`os-slide os-page os-page--${s.bg}`} style={{ zIndex: i + 1 }} aria-label={s.task}>
+    <div className={`os-show${win ? ' os-show--window' : ''}`} ref={root}>
+      {list.map((s, i) => [
+        <section key={s.id} id={s.id} className={`os-slide os-page os-page--${s.bg}`} style={{ zIndex: 2 * i + 1 }} aria-label={s.task}>
           <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${s.bg}`)})` }} />
           <div className="os-art">{render(s.id)}</div>
           <div className="os-slide__shade" aria-hidden="true" />
-        </section>
-      ))}
+        </section>,
+        win && <div key={`${s.id}-frame`} className="os-wframe" style={{ zIndex: 2 * i + 2 }} aria-hidden="true"><div className="os-wframe__box"><span>{s.file ?? `${s.task.toLowerCase().replace(/\W+/g, '_')}.exe`}</span></div></div>,
+      ])}
       <nav className="os-task" aria-label={label}>
         <img className="os-task__start" src={Y('start')} alt="" aria-hidden="true" />
         {list.map((s, i) => (

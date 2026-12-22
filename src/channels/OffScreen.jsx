@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { offScreen } from '@content';
 import { gsap, playWhileVisible, reducedMotion, ScrollTrigger, useGSAP } from '../lib/motion';
 import { goToChannel } from '../lib/nav';
-import { DESK, FRAMES, offsetIn, revealPages, Y } from '../lib/y2k';
+import { DESK, FRAMES, livePieces, offsetIn, revealPages, Y } from '../lib/y2k';
 import { Bubble, Deco, El, Keywords, LinkBtn, Page, Photo, Pill, SlideShow, Title, Win } from '../components/Y2K';
+import Stickers3D from '../components/Stickers3D';
 
-// CH 08: "Off Screen", built from the Y2K desktop template (Paint on a CRT, desktop
+// CH 04: "Off Screen", built from the Y2K desktop template (Paint on a CRT, desktop
 // icons, Win95 windows, speech bubbles, glitter stickers). Life outside code:
 //   1. a desktop on a meadow; scrolling dives into the Paint canvas (you can draw on it)
 //   2. "More than code" and "Core strengths" on the dotted paper the canvas turns into
@@ -28,10 +29,12 @@ const ICONS = [
   { n: 'ic-info', label: 'Podcast', to: 'os-podcast', c: '#ed1c24', x: 160, y: 50 },
   { n: 'ic-star', label: 'Ratna', to: 'os-ratna', c: '#0cd828', x: 60, y: 235 },
   { n: 'ic-folder', label: 'KKN Suru', to: 'os-kkn', c: '#fdff00', x: 170, y: 415 },
+  { n: 'ic-star-select', label: 'Volunteer', to: 'os-volunteer', c: '#0cd828', x: 300, y: 600 },
   { n: 'ic-cd', label: 'Band', to: 'os-band', c: '#ff3efe', x: 60, y: 600 },
   { n: 'ic-floppy', label: 'Staff Muda', to: 'os-lead', c: '#0083ff', x: 1180, y: 70 },
   { n: 'ic-font', label: 'My Class', to: 'os-class', c: '#ff4f00', x: 1290, y: 270 },
-  { n: 'ic-mail', label: 'Contact', to: 'contact', c: '#ff8dfe', x: 1170, y: 470 },
+  { n: 'ic-select', label: 'Mentor', to: 'os-mentor', c: '#fdff00', x: 1150, y: 470 },
+  { n: 'ic-mail', label: 'Contact', to: 'contact', c: '#ff8dfe', x: 1300, y: 460 },
 ];
 const WORD = [
   ['O', 'pink'], ['F', 'blue'], ['F', 'orange'], ['S', 'blue'], ['C', 'pink'], ['R', 'red'], ['E', 'green'], ['E', 'orange'], ['N', 'blue'],
@@ -157,7 +160,7 @@ function Desktop({ goTo }) {
       <div className="os-art os-desk__art" ref={art}>
         <h2 className="sr-only">Off Screen: life outside code</h2>
         {ICONS.map((ic, i) => (
-          <El key={ic.n} x={ic.x} y={ic.y} w={110} className="os-icon os-par" style={{ '--d': i % 2 ? 14 : 22 }}>
+          <El key={ic.n} x={ic.x} y={ic.y} w={110} float={9} depth={i % 2 ? 9 : 15} className="os-icon">
             <button type="button" onClick={() => goTo(ic.to)} aria-label={`Open ${ic.label}`}>
               <span className="os-icon__badge" style={{ background: ic.c }} aria-hidden="true">{i + 1}</span>
               <img src={Y(ic.n)} alt="" draggable="false" />
@@ -207,11 +210,19 @@ function Desktop({ goTo }) {
 }
 
 // ---------- 2. more than code + core strengths ----------
+const ME_STICKERS = [
+  { n: 'st-star', x: 570, y: 250, s: 100, r: -10 },
+  { n: 'st-frog', x: 1365, y: 210, s: 110, r: 6 },
+  { n: 'st-gem-green', x: 585, y: 700, s: 70, r: 12 },
+  { n: 'st-flower', x: 1370, y: 690, s: 96, r: 0 },
+  { n: 'st-burst', x: 600, y: 470, s: 70, r: -6 },
+];
 function MoreThanCode() {
   const [a, b, c] = offScreen.intro;
   return (
     <>
       <Page id="os-me" bg="paper" className="os-reveal">
+        <Stickers3D set={ME_STICKERS} />
         <Photo src={P.cutout} alt="Rusdiansyah Alief Prasetya" kind="cutout" x={70} y={58} w={430} z={2} />
         <Pill tone="pink" x={80} y={330} r={-7} z={3} cursor={null}>Alief</Pill>
         <Pill tone="yellow" x={360} y={470} r={5} z={3} cursor={null}>Prasetya</Pill>
@@ -228,7 +239,7 @@ function MoreThanCode() {
           <ul>
             {offScreen.roles.map((r, i) => (
               <li key={r.role}>
-                <img src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-star-select', 'ic-font2'][i])} alt="" aria-hidden="true" />
+                <img src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-star', 'ic-star-select', 'ic-font2'][i])} alt="" aria-hidden="true" />
                 <span><mark>{r.role}</mark><small>{r.where}</small></span>
               </li>
             ))}
@@ -250,9 +261,10 @@ const SLIDES = [
   { id: 'os-podcast', bg: 'paper', icon: 'ic-info', task: 'Podcast' },
   { id: 'os-ratna', bg: 'meadow', icon: 'ic-star', task: 'Ratna' },
   { id: 'os-kkn', bg: 'glitter', icon: 'ic-folder', task: 'KKN Suru' },
+  { id: 'os-volunteer', bg: 'paper', icon: 'ic-star-select', task: 'Volunteer' },
   { id: 'os-band', bg: 'sky', icon: 'ic-cd', task: 'Band' },
   { id: 'os-lead', bg: 'glitter', icon: 'ic-floppy', task: 'Staff Muda' },
-  { id: 'os-mentor', bg: 'sky', icon: 'ic-star-select', task: 'Mentor' },
+  { id: 'os-mentor', bg: 'sky', icon: 'ic-select', task: 'Mentor' },
   { id: 'os-class', bg: 'paper', icon: 'ic-font', task: 'My Class' },
   { id: 'os-hello', bg: 'fjord', icon: 'ic-mail', task: 'Hello' },
 ];
@@ -298,7 +310,8 @@ function SlideContent({ id }) {
         <Title cap="L-C-green" lines={['OMMU', 'NITY']} label="Community" color="#0cd828" size={130} x={50} y={30} />
         <Pill tone="blue" x={250} y={300} z={3}>MMD FILKOM 42 · Suru</Pill>
         <Photo src={P.kkn} alt="Alief with the KKN team and the village school kids in Desa Suru" x={470} y={220} w={480} h={300} pos="50% 45%" r={-1} />
-        <Photo src={P.volunteer} alt="Alief with fellow volunteers" kind="tile" x={70} y={420} w={300} h={200} caption="volunteering" />
+        <Deco n="st-sparkle" x={120} y={470} w={110} d={22} />
+        <Deco n="px-yellow" x={330} y={620} w={44} d={18} />
         <Bubble tone="red" x={1000} y={60} w={380} tail="bl">Village vice-coordinator (wakordes) of the MMD FILKOM 42 team during KKN in Desa Suru.</Bubble>
         <Bubble tone="red" x={1000} y={215} w={380} tail="bl">Coordinated our village programs with the team and the villagers, and finished by teaching the kids at the local school.</Bubble>
         <Keywords tone="light" x={1010} y={420} w={360} words="COMMUNITY SERVICE, COORDINATION, TEACHING, FIELD PROGRAMS, TEAMWORK" />
@@ -307,21 +320,41 @@ function SlideContent({ id }) {
         <Deco n="ic-star-select" x={420} y={600} w={80} d={14} />
       </>
     );
+    case 'os-volunteer': return (
+      <>
+        <Title cap="L-P-pink" lines={['LAYTIME']} label="Playtime" color="#ff3efe" size={92} x={60} y={60} />
+        <Bubble tone="pink" x={70} y={250} w={420}>Volunteer with Vitaswastha: a day outside campus spent playing with children with disabilities.</Bubble>
+        <Photo src={P.volunteer} alt="Alief with fellow volunteers at the Vitaswastha play day" x={660} y={110} w={480} h={320} r={2} />
+        <Pill tone="yellow" x={860} y={405} z={3}>Vitaswastha</Pill>
+        <Win kind="blue" title="volunteer.txt" x={1170} y={150} w={240} h={230}>
+          <p>Not a stage and not a project: just games, patience and a lot of laughing together.</p>
+        </Win>
+        <Keywords x={80} y={470} w={330} words="VOLUNTEERING, INCLUSION, EMPATHY, PLAY, TEAMWORK" />
+        <Deco n="st-flower" x={500} y={520} w={96} d={20} />
+        <Deco n="st-starsmile" x={1200} y={460} w={90} d={16} />
+        <Deco n="st-smileys" x={600} y={420} w={40} d={12} />
+        <Deco n="st-gem-green" x={1060} y={560} w={46} d={24} />
+        <Deco n="ic-star-select" x={160} y={640} w={80} d={14} />
+        <Deco n="st-sparkle" x={700} y={600} w={90} d={18} />
+      </>
+    );
     case 'os-band': return (
       <>
         <Photo src={P.selfie} alt="Alief" kind="tile" x={85} y={60} w={180} h={180} pos="55% 35%" />
         <Win kind="glass" x={330} y={50} w={540} h={300} className="os-glasstext">
-          <p>Vocalist of <b>Idoobandtoo</b>, a band I share with friends from campus.</p>
+          <p>Vocalist in a band I started with friends from campus, just for fun. It doesn't even have a name.</p>
           <p>Singing live is my favourite way to switch off from code, and it keeps me at home in front of a crowd.</p>
         </Win>
-        <Pill tone="orange" x={640} y={300} z={3}>Idoobandtoo</Pill>
-        <Photo src={P.band} alt="Idoobandtoo, Alief's band" x={960} y={40} w={330} h={440} r={-2} pos="50% 60%" />
+        <Pill tone="orange" x={640} y={300} z={3}>Just for fun</Pill>
+        <Photo src={P.band} alt="Alief singing with his friends' band" x={960} y={40} w={330} h={440} r={-2} pos="50% 60%" />
         <Title cap="L-A-red" lines={['MPLI', 'FIED']} label="Amplified" color="#ed1c24" size={120} x={400} y={470} />
         <Win kind="bar" title="KEYWORDS:" x={990} y={580} w={400} h={130} className="os-keywin">
           <p>VOCALS, LIVE PERFORMANCE, STAGE PRESENCE, TEAMWORK</p>
         </Win>
         <Deco n="ic-error" x={60} y={380} w={86} d={18} />
         <Deco n="ic-printer" x={140} y={560} w={110} d={12} />
+        <Deco n="st-burst" x={880} y={330} w={80} d={20} />
+        <Deco n="px-green" x={1330} y={480} w={44} d={24} />
       </>
     );
     case 'os-lead': return (
@@ -340,7 +373,8 @@ function SlideContent({ id }) {
         <Title cap="L-H-pink" lines={['EAD OF', 'EVENT']} label="Head of event" color="#ff3efe" size={96} x={790} y={610} />
         <Deco n="st-smileys" x={130} y={300} w={34} d={10} />
         <Deco n="st-star" x={560} y={290} w={80} d={22} r={-12} />
-        <Deco n="st-flower" x={1170} y={70} w={90} d={18} />
+        <Photo src={P.hmdtif} alt="HMDTIF members in their red shirts" kind="tile" x={1265} y={150} w={150} h={266} r={4} pos="50% 40%" />
+        <Deco n="st-flower" x={1180} y={40} w={80} d={18} />
         <Deco n="st-starsmile" x={640} y={620} w={80} d={16} />
         <Deco n="st-gem-green" x={600} y={70} w={34} d={26} />
         <Deco n="st-gem-blue" x={1300} y={470} w={40} d={20} />
@@ -349,19 +383,19 @@ function SlideContent({ id }) {
     case 'os-mentor': return (
       <>
         <Title cap="L-i-green" lines={['NTRIVIA', 'MENTOR']} label="INTRIVIA mentor" color="#0cd828" size={110} x={80} y={70} />
-        <Photo src={P.intrivia} alt="Alief's INTRIVIA group of new Informatics Engineering students" x={720} y={50} w={620} h={242} r={2} />
-        <Photo src={P.intriviaCollage} alt="Moments from the INTRIVIA sessions" kind="tile" x={90} y={330} w={420} h={258} />
-        <Win kind="glass" x={560} y={330} w={470} h={250} className="os-glasstext">
-          <p>Mentor at <b>INTRIVIA</b>, the department introduction (ospek departemen) for new Informatics Engineering students at FILKOM UB, guiding my group through their first days in the department.</p>
+        <Photo src={P.intrivia} alt="Alief's INTRIVIA cluster of new Informatics Engineering students" x={720} y={40} w={540} h={405} r={2} />
+        <Photo src={P.intriviaCollage} alt="Moments from the INTRIVIA sessions" kind="tile" x={70} y={330} w={400} h={246} r={-2} />
+        <Win kind="glass" x={500} y={490} w={520} h={230} className="os-glasstext">
+          <p>Mentor at <b>INTRIVIA</b>, the department introduction (ospek departemen) for new Informatics Engineering students at FILKOM UB, guiding my cluster through their first days in the department.</p>
         </Win>
-        <Pill tone="green" x={600} y={600} z={3}>INTRIVIA · TIF FILKOM UB</Pill>
-        <Photo src={P.intrivia2} alt="The same INTRIVIA group at the end of the program" kind="tile" x={1080} y={370} w={300} h={138} />
+        <Pill tone="green" x={860} y={425} z={3}>INTRIVIA · TIF FILKOM UB</Pill>
         <Win kind="bar" title="KEYWORDS:" x={1060} y={580} w={330} h={130} className="os-keywin">
           <p>MENTORING, ORIENTATION, PUBLIC SPEAKING, TEAMWORK</p>
         </Win>
-        <Deco n="st-starsmile" x={610} y={240} w={76} d={18} />
+        <Deco n="st-starsmile" x={620} y={250} w={76} d={18} />
         <Deco n="ic-star-select" x={60} y={640} w={80} d={14} />
-        <Deco n="px-yellow" x={1350} y={320} w={40} d={24} />
+        <Deco n="px-yellow" x={1320} y={120} w={40} d={24} />
+        <Deco n="st-gem-blue" x={1330} y={460} w={50} d={20} />
       </>
     );
     case 'os-class': return (
@@ -394,10 +428,10 @@ function SlideContent({ id }) {
         </Win>
         <Deco n="ic-magnifier" x={170} y={110} w={86} d={18} />
         <Deco n="ic-mail" x={1150} y={80} w={110} d={22} />
-        <Deco n="ic-folder" x={150} y={400} w={110} d={16} />
-        <Deco n="ic-floppy" x={190} y={620} w={86} d={20} />
-        <Deco n="ic-notepad-blue" x={1240} y={340} w={90} d={14} />
-        <Deco n="ic-cd" x={1150} y={600} w={86} d={24} />
+        <Photo src={P.selfieCurly} alt="Alief" kind="tile" x={110} y={300} w={190} h={338} r={-5} pos="50% 30%" />
+        <Photo src={P.friends} alt="Alief with friends at a wall of stickers" kind="tile" x={1130} y={260} w={200} h={355} r={4} pos="50% 50%" />
+        <Deco n="ic-floppy" x={250} y={660} w={86} d={20} />
+        <Deco n="ic-cd" x={1300} y={640} w={86} d={24} />
       </>
     );
   }
@@ -409,13 +443,15 @@ export default function OffScreen() {
 
   useGSAP(() => {
     const q = gsap.utils.selector(root);
-    if (reducedMotion()) return;
+    const undo = livePieces(root.current);
+    if (reducedMotion()) return undo;
     // "More than code" and "Core strengths" assemble as they scroll in.
     revealPages(q('.os-reveal'));
     gsap.from(q('.os-skills li'), {
       scale: 0, rotation: () => gsap.utils.random(-25, 25), stagger: 0.06, ease: 'back.out(2)',
       scrollTrigger: { trigger: q('.os-skills')[0], start: 'top 75%', end: 'top 35%', scrub: 0.8 },
     });
+    return undo;
   }, { scope: root });
 
   const goTo = (id) => (id === 'contact' ? goToChannel('contact') : goToChannel(id));
