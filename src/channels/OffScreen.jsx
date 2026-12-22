@@ -156,20 +156,20 @@ function Desktop({ goTo }) {
 
   return (
     <div className="os-desk" ref={root}>
-      <img className="os-desk__bg" src={Y('bg-hills')} alt="" aria-hidden="true" decoding="async" />
+      <img loading="lazy" className="os-desk__bg" src={Y('bg-hills')} alt="" aria-hidden="true" decoding="async" />
       <div className="os-art os-desk__art" ref={art}>
         <h2 className="sr-only">Off Screen: life outside code</h2>
         {ICONS.map((ic, i) => (
           <El key={ic.n} x={ic.x} y={ic.y} w={110} float={9} depth={i % 2 ? 9 : 15} className="os-icon">
             <button type="button" onClick={() => goTo(ic.to)} aria-label={`Open ${ic.label}`}>
               <span className="os-icon__badge" style={{ background: ic.c }} aria-hidden="true">{i + 1}</span>
-              <img src={Y(ic.n)} alt="" draggable="false" />
+              <img loading="lazy" src={Y(ic.n)} alt="" draggable="false" />
               <span className="os-icon__label">{ic.label}</span>
             </button>
           </El>
         ))}
         <div className="os-mon" ref={mon}>
-          <img className="os-mon__img" src={Y('monitor')} alt="" aria-hidden="true" draggable="false" />
+          <img loading="lazy" className="os-mon__img" src={Y('monitor')} alt="" aria-hidden="true" draggable="false" />
           <div className="os-mon__glass">
             <div className="os-paint">
               <div className="os-paint__box" ref={box}>
@@ -178,7 +178,7 @@ function Desktop({ goTo }) {
                   {WORD.map(([ch, tone], i) => <i key={i} className={`os-word__${tone}${i === 3 ? ' os-word__br' : ''}`}>{ch}</i>)}
                 </p>
               </div>
-              <img className="os-paint__img" src={Y('paint')} alt="" aria-hidden="true" draggable="false" />
+              <img loading="lazy" className="os-paint__img" src={Y('paint')} alt="" aria-hidden="true" draggable="false" />
               <span className="os-paint__title" aria-hidden="true">off_screen - Paint</span>
               <span className="os-paint__fg" ref={swatch} aria-hidden="true" />
               <div className="os-paint__palette" aria-hidden="true">
@@ -191,15 +191,15 @@ function Desktop({ goTo }) {
             </div>
           </div>
           <button type="button" className="os-mon__start" onClick={() => goTo('os-me')} aria-label="Start: scroll into the channel">
-            <img src={Y('start')} alt="" draggable="false" />
+            <img loading="lazy" src={Y('start')} alt="" draggable="false" />
           </button>
-          <img className="os-mon__cursor" src={Y('cursor')} alt="" aria-hidden="true" draggable="false" />
+          <img loading="lazy" className="os-mon__cursor" src={Y('cursor')} alt="" aria-hidden="true" draggable="false" />
           {[
             ['st-sparkle', 2, 2, 10], ['st-gem-green', 12.5, 4.5, 4.2], ['st-flower', 23, 2.5, 7.5], ['st-star', 86, 0, 11],
             ['st-gem-blue', 90.5, 11, 4.5], ['st-smileys', 4.6, 35, 3.4], ['st-burst', 3, 62, 10], ['st-frog', 74, 63, 10], ['st-starsmile', 85, 61, 8],
           ].map(([n, l, t, w]) => (
             <span key={n} className="os-mon__st" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%` }} aria-hidden="true">
-              <img src={Y(n)} alt="" draggable="false" />
+              <img loading="lazy" src={Y(n)} alt="" draggable="false" />
             </span>
           ))}
         </div>
@@ -239,7 +239,7 @@ function MoreThanCode() {
           <ul>
             {offScreen.roles.map((r, i) => (
               <li key={r.role}>
-                <img src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-star', 'ic-star-select', 'ic-font2'][i])} alt="" aria-hidden="true" />
+                <img loading="lazy" src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-star', 'ic-star-select', 'ic-font2'][i])} alt="" aria-hidden="true" />
                 <span><mark>{r.role}</mark><small>{r.where}</small></span>
               </li>
             ))}
@@ -423,7 +423,7 @@ function SlideContent({ id }) {
           <p className="os-hello__text">Need an MC for your event, a teammate who leads, or an engineer to build the system? Let's talk.</p>
           <El x={250} y={410} className="os-hello__go" data-anim="drop" data-click="">
             <button type="button" className="os-pill os-pill--green" onClick={() => goToChannel('contact')}>Let's Connect!</button>
-            <img className="os-pill__cursor" src={Y('cursor')} alt="" aria-hidden="true" />
+            <img loading="lazy" className="os-pill__cursor" src={Y('cursor')} alt="" aria-hidden="true" />
           </El>
         </Win>
         <Deco n="ic-magnifier" x={170} y={110} w={86} d={18} />

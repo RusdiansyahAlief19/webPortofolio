@@ -88,9 +88,9 @@ export default function Contact() {
       <div className="ct-main">
         <h2 className="ct-title"><span>Get In</span><span>Touch</span></h2>
         <div className="ct-strip" aria-hidden="true">
-          <img decoding="async" src={A['cinema/curtain']} alt="" />
-          <img decoding="async" src={A['cinema/seats-rows']} alt="" />
-          <img decoding="async" src={A['cinema/seats-red']} alt="" />
+          <img loading="lazy" decoding="async" src={A['cinema/curtain']} alt="" />
+          <img loading="lazy" decoding="async" src={A['cinema/seats-rows']} alt="" />
+          <img loading="lazy" decoding="async" src={A['cinema/seats-red']} alt="" />
         </div>
         <div className="ct-info">
           <p className="ct-info__lead">Open to internship opportunities in <b>AI / Machine Learning</b>, discussions on sequential recommendation &amp; RAG research, and collaboration on system development.</p>
@@ -107,14 +107,14 @@ export default function Contact() {
         <MailWindow />
         <a className="ct-phone" href={`mailto:${EMAIL}?subject=${encodeURIComponent(SUBJECT)}`} aria-label={`Email ${EMAIL}`}>
           <svg className="ct-phone__rings" viewBox="0 0 100 100" aria-hidden="true"><path d="M70 20 a40 40 0 0 1 0 60" /><path d="M80 8 a56 56 0 0 1 0 84" /></svg>
-          <img decoding="async" src={A['tv/telephone']} alt="" />
+          <img loading="lazy" decoding="async" src={A['tv/telephone']} alt="" />
           <span className="ct-phone__label">ring ring · pick up to email</span>
         </a>
       </div>
 
       <div className="ct-finale">
         <div className="ct-finale__screen">
-          <img decoding="async" className="ct-finale__bg" src={A['cinema/audience-dark']} alt="" aria-hidden="true" />
+          <img loading="lazy" decoding="async" className="ct-finale__bg" src={A['cinema/audience-dark']} alt="" aria-hidden="true" />
           <h2 className="ct-thanks">
             <span className="ct-thanks__word">Thank</span>
             <span className="ct-thanks__rule" aria-hidden="true" />

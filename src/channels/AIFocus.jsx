@@ -141,7 +141,7 @@ export default function AIFocus() {
             <article key={item.title} className="ai__col">
               <div className="ai__pc">
                 <Starburst className="ai__burst" spikes={18} inner={0.55} />
-                <img decoding="async" src={pc.src} alt="" draggable="false" />
+                <img loading="lazy" decoding="async" src={pc.src} alt="" draggable="false" />
                 <CrtScreen quad={pc.quad}><Screen /></CrtScreen>
               </div>
               <div className="ai__band">

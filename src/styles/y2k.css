@@ -6,6 +6,7 @@
 
 .os-page { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow: hidden; }
 .os-page__bg { position: absolute; inset: 0; background: #f7f7f5 center / cover no-repeat; pointer-events: none; }
+.os-page__bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .os-page--glitter .os-page__bg { background-color: #050505; }
 .os-page--glitter { color: #fff; }
 

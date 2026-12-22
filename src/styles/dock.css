@@ -1,0 +1,65 @@
+/* ============ Dock for the Y2K channels (CH 04, CH 07) ============
+   A frosted plate with glossy tiles, above the slideshow's taskbar. It hides itself
+   while you read and rises when the page changes or the mouse nears the bottom. */
+
+.dock {
+  --d: clamp(34px, min(2.75vw, 5.6vh), 48px);
+  position: fixed; left: 0; right: 0; bottom: 58px; z-index: 94;
+  width: max-content; margin-inline: auto;
+  display: flex; align-items: flex-end; gap: calc(var(--d) * .2);
+  padding: calc(var(--d) * .2) calc(var(--d) * .26);
+  transform: translateY(calc(100% + 80px)); opacity: 0;
+  transition: transform .6s cubic-bezier(.2, 1.1, .3, 1), opacity .3s;
+}
+.dock.is-on { transform: none; opacity: 1; }
+.dock__plate {
+  position: absolute; inset: 0; border-radius: calc(var(--d) * .36);
+  background: linear-gradient(110deg, rgba(255, 255, 255, .5), rgba(150, 150, 150, .3) 40%, rgba(255, 255, 255, .42));
+  border: 1px solid rgba(255, 255, 255, .65);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28), inset 0 1px 6px rgba(255, 255, 255, .5);
+  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+.dock__i {
+  --s: 1; position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer;
+  width: calc(var(--d) * var(--s)); height: calc(var(--d) * var(--s));
+}
+.dock__tile {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 24%;
+  background: linear-gradient(#fff, var(--c) 58%), var(--c);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35), inset 0 -2px 4px rgba(0, 0, 0, .18);
+  transform-origin: 50% 100%; transition: scale .25s cubic-bezier(.2, 1.6, .4, 1);
+}
+.dock__tile::after {
+  content: ''; position: absolute; inset: 3% 8% 52%; border-radius: 40% 40% 50% 50% / 50% 50% 30% 30%;
+  background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+.dock__tile img { position: relative; z-index: 1; width: 66%; height: 66%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.dock__i:active .dock__tile { scale: .9; }
+.dock__i:focus-visible { outline: none; }
+.dock__i:focus-visible .dock__tile { outline: 3px solid #1700d1; outline-offset: 2px; }
+.dock__i.is-active .dock__tile { scale: 1.12; }
+.dock__i.has-sep { margin-left: calc(var(--d) * .18); }
+.dock__i.has-sep::before {
+  content: ''; position: absolute; left: calc(var(--d) * -.19); bottom: 0;
+  width: 1px; height: var(--d); background: rgba(255, 255, 255, .85);
+}
+.dock__i::after {
+  content: ''; position: absolute; left: 50%; top: calc(100% + 3px); width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 50%; background: #222; box-shadow: 0 0 0 1px rgba(255, 255, 255, .75); opacity: 0; transition: opacity .3s;
+}
+.dock__i.is-active::after { opacity: 1; }
+.dock__tip {
+  position: absolute; left: 50%; bottom: calc(100% + var(--d) * .4); translate: -50% 6px;
+  padding: 5px 11px 6px; border-radius: 7px; background: rgba(50, 50, 50, .78); color: #fff;
+  font: 700 14px/1.2 'Arimo', Arial, Helvetica, sans-serif; white-space: nowrap;
+  opacity: 0; transition: opacity .2s, translate .25s; pointer-events: none;
+}
+.dock__tip::after {
+  content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0;
+  border: 6px solid transparent; border-top-color: rgba(50, 50, 50, .78); border-bottom: 0;
+}
+.dock__i.is-hover .dock__tip, .dock__i:focus-visible .dock__tip { opacity: 1; translate: -50% 0; }
+
+/* Phones already have the remote's channel menu and a stacked layout: no dock there. */
+@media (max-width: 700px) { .dock { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dock, .dock__tile, .dock__tip { transition: none; } }

@@ -55,6 +55,16 @@ export function addScrollResolver(fn) {
   return () => resolvers.delete(fn);
 }
 
+// The scroll Y at which a page, slide or channel (by id) is on screen.
+export function targetY(id) {
+  for (const fn of resolvers) {
+    const y = fn(id);
+    if (y != null) return y;
+  }
+  const el = document.getElementById(id);
+  return el ? el.getBoundingClientRect().top + window.scrollY : null;
+}
+
 export function scrollToTarget(selectorOrEl, opts) {
   const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
   const id = typeof selectorOrEl === 'string' ? selectorOrEl.replace(/^#/, '') : el?.id;

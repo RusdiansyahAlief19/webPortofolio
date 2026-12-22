@@ -31,7 +31,7 @@ export function El({ x, y, w, h, r, z, float, depth = 6, as: Tag = 'div', classN
 export function Deco({ n, d = 1, className = '', ...pos }) {
   return (
     <El {...pos} className={`os-deco ${className}`} style={{ '--d': d }} aria-hidden="true" data-anim="deco">
-      <img decoding="async" src={Y(n)} alt="" draggable="false" />
+      <img loading="lazy" decoding="async" src={Y(n)} alt="" draggable="false" />
     </El>
   );
 }
@@ -44,7 +44,7 @@ export function Title({ cap, lines, label, color, size = 120, ...pos }) {
   return (
     <El {...pos} as="h3" className="os-title" style={{ '--c': color, '--fs': size, '--ar': ar, '--len': Math.max(...lines.map((t) => t.length)) }} data-anim="title">
       <span className="sr-only">{label}</span>
-      <img className="os-title__cap" src={Y(cap)} alt="" aria-hidden="true" draggable="false" />
+      <img loading="lazy" className="os-title__cap" src={Y(cap)} alt="" aria-hidden="true" draggable="false" />
       <span className="os-title__text" aria-hidden="true">
         {lines.map((t) => <span key={t} className="os-title__line"><span>{t}</span></span>)}
       </span>
@@ -60,7 +60,7 @@ export function Pill({ tone, children, cursor = 'hand', ...pos }) {
   return (
     <El float={5} depth={10} {...pos} className={`os-pill os-pill--${tone}`} data-anim="drop" data-click="">
       <span>{children}</span>
-      {cursor && <img className="os-pill__cursor" src={Y(cursor)} alt="" aria-hidden="true" draggable="false" />}
+      {cursor && <img loading="lazy" className="os-pill__cursor" src={Y(cursor)} alt="" aria-hidden="true" draggable="false" />}
     </El>
   );
 }
@@ -107,7 +107,7 @@ export function LinkBtn({ href, children, ...pos }) {
 export function Page({ id, bg, className = '', children, art = true, ...rest }) {
   return (
     <div id={id} className={`os-page os-page--${bg} ${className}`} {...rest}>
-      <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${bg}`)})` }} />
+      <div className="os-page__bg" aria-hidden="true"><img loading="lazy" decoding="async" src={Y(`bg-${bg}`)} alt="" draggable="false" /></div>
       {art ? <div className="os-art">{children}</div> : children}
     </div>
   );
@@ -245,17 +245,17 @@ export function SlideShow({ slides: list, render, label, transition = 'circle' }
     <div className={`os-show${win ? ' os-show--window' : ''}`} ref={root}>
       {list.map((s, i) => [
         <section key={s.id} id={s.id} className={`os-slide os-page os-page--${s.bg}`} style={{ zIndex: 2 * i + 1 }} aria-label={s.task}>
-          <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${s.bg}`)})` }} />
+          <div className="os-page__bg" aria-hidden="true"><img loading="lazy" decoding="async" src={Y(`bg-${s.bg}`)} alt="" draggable="false" /></div>
           <div className="os-art">{render(s.id)}</div>
           <div className="os-slide__shade" aria-hidden="true" />
         </section>,
         win && <div key={`${s.id}-frame`} className="os-wframe" style={{ zIndex: 2 * i + 2 }} aria-hidden="true"><div className="os-wframe__box"><span>{s.file ?? `${s.task.toLowerCase().replace(/\W+/g, '_')}.exe`}</span></div></div>,
       ])}
       <nav className="os-task" aria-label={label}>
-        <img className="os-task__start" src={Y('start')} alt="" aria-hidden="true" />
+        <img loading="lazy" className="os-task__start" src={Y('start')} alt="" aria-hidden="true" />
         {list.map((s, i) => (
           <button key={s.id} type="button" className="os-task__btn" aria-current={i === 0} onClick={() => goSlide(i)}>
-            <img src={Y(s.icon)} alt="" aria-hidden="true" />{s.task}
+            <img loading="lazy" src={Y(s.icon)} alt="" aria-hidden="true" />{s.task}
           </button>
         ))}
       </nav>

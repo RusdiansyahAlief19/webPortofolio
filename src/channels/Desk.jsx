@@ -33,7 +33,7 @@ const STARS = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 const POLAROIDS = [
-  { src: '/assets/images/profil tengah.jpeg', rot: -8, pos: { left: '8%', top: '10%' } },
+  { src: '/assets/images/profil-tengah.webp', rot: -8, pos: { left: '8%', top: '10%' } },
   { src: '/assets/images/about/curly.webp', focus: '50% 28%', rot: 6, pos: { left: '44%', top: '30%' } },
   { src: '/assets/images/about/shades.webp', focus: '50% 22%', rot: -3, pos: { left: '12%', top: '56%' } },
 ];
@@ -182,27 +182,27 @@ export default function Desk({ part }) {
   return (
     <div className={`desk desk--${part}`} ref={root}>
       <div className="desk-sky" aria-hidden="true">
-        <img decoding="async" className="desk-sky__img" src={A['desk/meadow']} alt="" />
+        <img loading="lazy" decoding="async" className="desk-sky__img" src={A['desk/meadow']} alt="" />
         {STARS.map((s, i) => (
-          <img decoding="async" key={i} className="desk-star" data-depth={s.depth} src={A['desk/star']} alt=""
+          <img loading="lazy" decoding="async" key={i} className="desk-star" data-depth={s.depth} src={A['desk/star']} alt=""
             style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size }} />
         ))}
-        <img decoding="async" className="desk-halftone" src={A['desk/halftone']} alt="" />
+        <img loading="lazy" decoding="async" className="desk-halftone" src={A['desk/halftone']} alt="" />
       </div>
 
       {part === 'about' && <section id="about" className="channel desk-sec">
         <DeskTitle script="hello there" sub="Informatics Engineering student at Universitas Brawijaya.">About Me</DeskTitle>
         <div className="folder-wrap">
           <div className="folder">
-            <img decoding="async" className="folder__img" src={A['desk/folder-open']} alt="" draggable="false" />
+            <img loading="lazy" decoding="async" className="folder__img" src={A['desk/folder-open']} alt="" draggable="false" />
             <div className="folder__left">
               {POLAROIDS.map((p) => (
                 <figure key={p.src} className="polaroid" style={{ ...p.pos, '--rot': `${p.rot}deg` }}>
-                  <img decoding="async" src={p.src} alt="Rusdiansyah Alief Prasetya" style={p.focus && { objectPosition: p.focus }} />
+                  <img loading="lazy" decoding="async" src={p.src} alt="Rusdiansyah Alief Prasetya" style={p.focus && { objectPosition: p.focus }} />
                 </figure>
               ))}
             </div>
-            <img decoding="async" className="folder__clip" src={A['desk/binder-black']} alt="" draggable="false" />
+            <img loading="lazy" decoding="async" className="folder__clip" src={A['desk/binder-black']} alt="" draggable="false" />
             <div className="folder__paper">
               <p className="folder__label">introduction.txt</p>
               <p>I'm a <strong>dynamic learner</strong> with a passion for continuous learning and exploring the latest technological developments.</p>
@@ -231,7 +231,7 @@ export default function Desk({ part }) {
           <div className="skills__wins">
             {skillCategories.map((g, i) => (
               <div key={g.category} className="skills__slot">
-                {STICKERS[i] && <img decoding="async" className={`skill-sticker skill-sticker--${i}`} src={A[STICKERS[i]]} alt="" />}
+                {STICKERS[i] && <img loading="lazy" decoding="async" className={`skill-sticker skill-sticker--${i}`} src={A[STICKERS[i]]} alt="" />}
                 <Window kind={WINDOW_STYLES[i]} title={g.category} data-cat={i}>
                   <h3>{g.category}</h3>
                   <ul className="chips">

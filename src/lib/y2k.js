@@ -1,5 +1,5 @@
 import { A } from '../assets';
-import { Draggable, gsap, reducedMotion } from './motion';
+import { addScrollResolver, Draggable, gsap, reducedMotion, ScrollTrigger } from './motion';
 
 // Shared helpers for the channels built from the Y2K desktop template (CH 04, CH 07).
 export const DESK = '(min-width: 901px) and (min-height: 560px)';
@@ -60,6 +60,11 @@ export function windowZoom(section) {
   const watch = hold && new ResizeObserver(fit);
   if (hold) { fit(); watch.observe(hold); }
   const wins = gsap.utils.toArray('.wz-win', section);
+  // Images in the windows load a screen and a half early, so a window never pops open empty.
+  ScrollTrigger.create({
+    trigger: section, start: () => `top bottom+=${innerHeight * 1.5}`, once: true,
+    onEnter: () => section.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; }),
+  });
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
@@ -72,7 +77,19 @@ export function windowZoom(section) {
       .fromTo(enterTimeline(win.querySelector('.os-page')).pause(), { progress: 0 }, { progress: 1, duration: 0.55 }, at + 0.78);
   });
   tl.set({}, {}, wins.length * WZ_STEP);
-  return () => watch?.disconnect();
+  // Jumps (dock, remote, links) land on a page once its window has filled the screen.
+  const prev = section.previousElementSibling;
+  const holdId = hold?.querySelector('.os-page')?.id;
+  const ids = wins.map((w) => w.querySelector('.os-page')?.id);
+  const unresolve = addScrollResolver((id) => {
+    if (!id) return null;
+    if (id === holdId) return prev.getBoundingClientRect().top + window.scrollY;
+    const i = ids.indexOf(id);
+    const s = tl.scrollTrigger;
+    if (i < 0 || !s) return null;
+    return s.start + ((i * WZ_STEP + 1.4) / tl.duration()) * (s.end - s.start);
+  });
+  return () => { watch?.disconnect(); unresolve(); };
 }
 
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;

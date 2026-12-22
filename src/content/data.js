@@ -94,7 +94,7 @@ export const projects = [
     category: 'Hybrid RAG & Predictive Maintenance',
     description: 'Built a Hybrid Retrieval-Augmented Generation (RAG) system that combines semantic vector search (FAISS) and keyword search (BM25) with Reciprocal Rank Fusion (RRF) to produce grounded answers from documents. Also implemented predictive maintenance for brake, tire, and battery wear (Scikit-Learn) and driver behavior scoring using Z-score mapping.',
     tech_stack: 'Python, FastAPI, Google Gemini 2.5 Flash, FAISS, BM25, LangChain, Scikit-Learn, React.js',
-    image_path: '/assets/images/projects/ragudtrucks.png',
+    image_path: '/assets/images/projects/ragudtrucks.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/RAGudtrucks'
   },
@@ -106,7 +106,7 @@ export const projects = [
     category: 'On-Premise Microservices',
     description: 'Designed a self-contained microservice architecture that runs fully locally and privately via Docker Compose, with no paid external APIs. A Laravel 11 frontend connects to an independent Golang backend service that handles price calculation and local LLM inference with Qwen 2.5-3B.',
     tech_stack: 'Laravel 11, Golang (langchaingo), ChromaDB, Ollama (qwen2.5:3b), Docker Compose, Tailwind CSS, Alpine.js',
-    image_path: '/assets/images/projects/local-rag-app.png',
+    image_path: '/assets/images/projects/local-rag-app.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/LocalRAG'
   },
@@ -118,7 +118,7 @@ export const projects = [
     category: 'Research · Intelligent System Laboratory',
     description: 'Reproduced the AAAI 2024 BSARec paper on the Amazon Beauty, LastFM, and MovieLens-1M datasets as part of research at the Intelligent System Laboratory. Performed a multi-seed audit (seeds 42, 43, 44), evaluated with HR@K and NDCG@K, and analyzed ablation studies on the hyperparameters α and c.',
     tech_stack: 'Python, PyTorch, Weights & Biases (W&B), SciPy, Google Colab (Tesla T4 GPU)',
-    image_path: '/assets/images/projects/bsarec-ablation.png',
+    image_path: '/assets/images/projects/bsarec-ablation.webp',
     image_fit: 'contain', // a results chart: show it whole instead of cropping it
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/BSARec_Reproduce'
@@ -131,7 +131,7 @@ export const projects = [
     category: 'Independent Research · Preprint (Zenodo DOI)',
     description: 'Built a reproducible pipeline that predicts whether a protein binds DNA from its sequence alone. Showed that the widely used PDB186 test set leaks (78 of its 186 proteins also appear in PDB1075 training), then evaluated on a leakage-free 2024 benchmark (n = 13,452): ESM-2 protein language model embeddings raised MCC from 0.42 to 0.58, above the best published tool on the same split (Local-DPP, 0.449).',
     tech_stack: 'Python, scikit-learn, ESM-2 (PyTorch), NumPy, pandas, Google Colab',
-    image_path: '/assets/images/projects/dna-roc-pr.png',
+    image_path: '/assets/images/projects/dna-roc-pr.webp',
     image_fit: 'contain',
     link: 'https://doi.org/10.5281/zenodo.24719170',
     link_label: 'Preprint (DOI)',
@@ -158,7 +158,7 @@ export const projects = [
     category: 'Research Methodology Mini Project · FILKOM UB',
     description: 'Studies how domain fine-tuning affects factuality, faithfulness, and hallucination in a RAG system for FILKOM UB academic information. Compares standard QA fine-tuning with RAFT on Qwen2.5-1.5B-Instruct using 4-bit QLoRA, with a multilingual-e5 retriever over FAISS and Qwen2.5-7B as dataset generator and LLM judge. Includes the research proposal and a pilot run in Google Colab.',
     tech_stack: 'Python, Qwen2.5, QLoRA (PEFT), FAISS, multilingual-e5, Google Colab',
-    image_path: '/assets/images/projects/slm-rag-pilot.png',
+    image_path: '/assets/images/projects/slm-rag-pilot.webp',
     image_fit: 'contain',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/finetuning-slm-rag-informasi-akademik'
@@ -171,7 +171,7 @@ export const projects = [
     category: 'Computer Vision',
     description: 'Developed a computer vision prototype for real-time detection and translation of Indonesian Sign Language (BISINDO) based on 21 hand landmark coordinates per frame, with low-latency processing.',
     tech_stack: 'Python, OpenCV, MediaPipe, NumPy',
-    image_path: '/assets/images/projects/bisindo.png',
+    image_path: '/assets/images/projects/bisindo.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/BISINDO-Sign-Language-Detection'
   },
@@ -183,7 +183,7 @@ export const projects = [
     category: 'Cybersecurity · HOLOGY 9.0 (Universitas Brawijaya)',
     description: 'A virtual SOC analyst for campuses, small businesses, and local agencies without a security team. Turns Suricata logs into per-host risk scores (percentile scoring against a historical baseline) and an attack timeline, and explains alerts in Indonesian through a RAG chatbot (FAISS + BM25 with RRF, Gemini) that cites MITRE ATT&CK. Log ingestion is signed with HMAC-SHA256 with replay protection, and the system stays advisory-only.',
     tech_stack: 'Python, Suricata, FAISS, BM25, Google Gemini, MITRE ATT&CK',
-    image_path: '/assets/images/projects/phagos-threat-model.png',
+    image_path: '/assets/images/projects/phagos-threat-model.webp',
     image_fit: 'contain',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/PhagOS'
@@ -195,7 +195,7 @@ export const projects = [
     category: 'MAGMA API Hackathon 2026',
     description: 'Keeps official volcano information reaching evacuees when the internet goes down. Pulls status and PVMBG recommendations as-is from the MAGMA Indonesia API and spreads them through a QR-linked posko page that works offline (PWA), a printable A4 posko sheet, an SMS bot for basic phones, and automatic alerts that highlight exactly which words of a recommendation changed.',
     tech_stack: 'Python, FastAPI, PWA, SMS Gateway, Leaflet, pytest, Docker',
-    image_path: '/assets/images/projects/pulih-posko.png',
+    image_path: '/assets/images/projects/pulih-posko.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/pulih-hackathon'
   },
@@ -219,7 +219,7 @@ export const projects = [
     category: 'Productivity Web App',
     description: 'Built a study-time management web app that supports the Pomodoro and Flowtime techniques, with focus progress visualization. Designed a responsive, interactive UI with Tailwind CSS and Alpine.js, and deployed the app independently on Railway.',
     tech_stack: 'Laravel, Alpine.js, Tailwind CSS, Railway',
-    image_path: '/assets/images/projects/buddle-app.png',
+    image_path: '/assets/images/projects/buddle-app.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/smart-study-timer'
   },
@@ -243,7 +243,7 @@ export const projects = [
     category: 'Game · Computer Graphics Course',
     description: 'A relaxing diorama builder: place trees, stone walls, tents, campfires, and lanterns on a small night-time meadow. Has a free build mode and an adventure mode with three themed levels (forest, autumn, snow) that unlock new tools, plus a day-night cycle and weather. Built with Team Tulip.',
     tech_stack: 'Godot 4, GDScript',
-    image_path: '/assets/images/projects/tiny-haven.png',
+    image_path: '/assets/images/projects/tiny-haven.webp',
     link: null,
     github_link: 'https://github.com/RusdiansyahAlief19/tiny-haven'
   },
@@ -254,7 +254,7 @@ export const projects = [
     category: 'Community Service · Web',
     description: 'Village profile website for Desa Suru, Doko District, Blitar Regency, built as our first community program for the village. Covers the village profile, local potential (agriculture, small businesses, and the Situs Suru heritage site), demographics, and contact pages.',
     tech_stack: 'Next.js, Vercel',
-    image_path: '/assets/images/projects/desa-suru.png',
+    image_path: '/assets/images/projects/desa-suru.webp',
     link: 'https://desa-suru.vercel.app',
     github_link: 'https://github.com/RusdiansyahAlief19/DesaSuru'
   },
@@ -265,7 +265,7 @@ export const projects = [
     category: 'Landing Page',
     description: 'Designed and launched a modern, responsive landing page for travel service provider SAB Tour & Travel. Managed the integration of the tour package catalog display, refined the visual branding, and organized systematic digital bookkeeping.',
     tech_stack: 'HTML, Tailwind CSS, Vercel',
-    image_path: '/assets/images/projects/sab-tour.png',
+    image_path: '/assets/images/projects/sab-tour.webp',
     link: null,
     github_link: null
   }

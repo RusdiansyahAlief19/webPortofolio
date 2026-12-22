@@ -3,6 +3,7 @@ import { CHANNELS, burst, setChannel } from './lib/channels';
 import { ScrollTrigger, startSmoothScroll, useGSAP } from './lib/motion';
 import TVChrome from './components/TVChrome';
 import Remote from './components/Remote';
+import Dock from './components/Dock';
 import Hero from './channels/Hero';
 import AIFocus from './channels/AIFocus';
 import Desk from './channels/Desk';
@@ -48,6 +49,7 @@ export default function App() {
     <>
       <TVChrome />
       <Remote />
+      <Dock />
       <main>
         <Hero />
         <AIFocus />

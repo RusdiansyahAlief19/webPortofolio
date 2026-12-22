@@ -106,7 +106,7 @@ export default function Hero() {
         <div className="hero__stage">
           <div className="hero__tv">
             <img decoding="async" className="hero__tv-img" src={A['tv/tv-static']} alt="" draggable="false" />
-            <img decoding="async" className="hero__photo" src="/assets/images/profil tengah.jpeg" alt="Portrait of Rusdiansyah Alief Prasetya" />
+            <img decoding="async" className="hero__photo" src="/assets/images/profil-tengah.webp" alt="Portrait of Rusdiansyah Alief Prasetya" />
             <canvas className="hero__noise" aria-hidden="true" />
             <div className="hero__scan" aria-hidden="true" />
           </div>

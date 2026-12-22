@@ -7,7 +7,7 @@ import '../styles/awards.css';
 
 // CH 06: "Group Project" template: a slab of TV static with Win95 dialogs on it.
 // The dialogs can be dragged around by their title bars, like a real desktop.
-const RECON_PHOTOS = ['/assets/images/IMG_8954.JPG', '/assets/images/IMG_8970.JPG'];
+const RECON_PHOTOS = ['/assets/images/recon-1.webp', '/assets/images/recon-2.webp'];
 const fileName = (t) => `${t.split(/[:(/]/)[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 22)}.txt`;
 
 function Dialog({ a, i }) {
@@ -28,7 +28,7 @@ function Dialog({ a, i }) {
             </figure>
           )}
         </div>
-        <img decoding="async" className="aw-dlg__yes" src={A['tv/btn-yes']} alt="" aria-hidden="true" />
+        <img loading="lazy" decoding="async" className="aw-dlg__yes" src={A['tv/btn-yes']} alt="" aria-hidden="true" />
       </article>
     </div>
   );
@@ -86,13 +86,13 @@ export default function Awards() {
     <section id="achievements" ref={root} className="channel aw">
       <div className="aw-panel" style={{ backgroundImage: `url(${A['tv/static-panel']})` }}>
         <canvas ref={noise} className="aw-noise" width="160" height="90" aria-hidden="true" />
-        <img decoding="async" className="aw-ok" src={A['tv/btn-ok']} alt="" aria-hidden="true" />
+        <img loading="lazy" decoding="async" className="aw-ok" src={A['tv/btn-ok']} alt="" aria-hidden="true" />
         <h2 className="aw-title"><span className="aw-title__line">Awards</span><span className="aw-title__line">&amp; Orgs</span></h2>
 
         <article className="w95-win aw-bufest">
           <header className="w95-title"><span>finalist_{b.year}.exe</span><i aria-hidden="true"><b>_</b><b>□</b><b>×</b></i></header>
           <div className="aw-bufest__body">
-            <img decoding="async" className="aw-bufest__icon" src={A['tv/warning']} alt="" aria-hidden="true" />
+            <img loading="lazy" decoding="async" className="aw-bufest__icon" src={A['tv/warning']} alt="" aria-hidden="true" />
             <div>
               <p className="aw-bufest__year">{b.year} · National final</p>
               <h3>{b.title}</h3>
@@ -115,12 +115,12 @@ export default function Awards() {
         <a className="aw-footer" href="https://github.com/RusdiansyahAlief19" target="_blank" rel="noreferrer">github.com/RusdiansyahAlief19</a>
       </div>
 
-      <div className="aw-sticker aw-butterfly" aria-hidden="true"><img decoding="async" src={A['tv/butterfly']} alt="" /></div>
-      <div className="aw-sticker aw-sticker--float aw-cherry" aria-hidden="true"><img decoding="async" src={A['tv/cherry']} alt="" /></div>
-      <div className="aw-sticker aw-sunflower" aria-hidden="true"><img decoding="async" src={A['tv/sunflower']} alt="" /></div>
-      <div className="aw-sticker aw-sticker--float aw-glasses" aria-hidden="true"><img decoding="async" src={A['tv/sunglasses']} alt="" /></div>
-      <div className="aw-sticker aw-sticker--float aw-clip" aria-hidden="true"><img decoding="async" src={A['tv/binder-red']} alt="" /></div>
-      <div className="aw-sticker aw-sticker--float aw-warn" aria-hidden="true"><img decoding="async" src={A['tv/warning']} alt="" /></div>
+      <div className="aw-sticker aw-butterfly" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/butterfly']} alt="" /></div>
+      <div className="aw-sticker aw-sticker--float aw-cherry" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/cherry']} alt="" /></div>
+      <div className="aw-sticker aw-sunflower" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/sunflower']} alt="" /></div>
+      <div className="aw-sticker aw-sticker--float aw-glasses" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/sunglasses']} alt="" /></div>
+      <div className="aw-sticker aw-sticker--float aw-clip" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/binder-red']} alt="" /></div>
+      <div className="aw-sticker aw-sticker--float aw-warn" aria-hidden="true"><img loading="lazy" decoding="async" src={A['tv/warning']} alt="" /></div>
     </section>
   );
 }
