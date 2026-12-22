@@ -1,0 +1,223 @@
+import { useEffect, useRef } from 'react';
+import { addScrollResolver, gsap, playWhileVisible, reducedMotion, ScrollTrigger, scrollToY, useGSAP } from '../lib/motion';
+import { DESK, enterTimeline, offsetIn, Y } from '../lib/y2k';
+import '../styles/y2k.css';
+
+// Building blocks of the Y2K desktop template, placed on its 1440 x 810 artboard.
+// Every piece takes artboard coordinates (x, y, w, h, r in degrees). On phones the
+// artboard becomes a column and the coordinates are ignored.
+
+export function El({ x, y, w, h, r, z, as: Tag = 'div', className = '', style, children, ...rest }) {
+  const vars = { '--x': x, '--y': y, '--w': w, '--h': h, zIndex: z, ...style };
+  if (r) vars['--r'] = `${r}deg`;
+  return <Tag className={`os-el ${className}`} style={vars} {...rest}>{children}</Tag>;
+}
+
+export function Deco({ n, d = 1, className = '', ...pos }) {
+  return (
+    <El {...pos} className={`os-deco ${className}`} style={{ '--d': d }} aria-hidden="true" data-anim="deco">
+      <img decoding="async" src={Y(n)} alt="" draggable="false" />
+    </El>
+  );
+}
+
+// Pixel script capital from the template, then the rest in thin uppercase. The text
+// tucks into the capital's flourish, so it needs the capital's shape (width / height).
+const CAP_AR = { A: 1.48, B: 1.43, C: 0.82, F: 1.42, H: 1.69, M: 1.67, P: 1.24, R: 1.29, W: 2, i: 0.72 };
+export function Title({ cap, lines, label, color, size = 120, ...pos }) {
+  const ar = CAP_AR[cap.split('-')[1]] ?? 1.4;
+  return (
+    <El {...pos} as="h3" className="os-title" style={{ '--c': color, '--fs': size, '--ar': ar, '--len': Math.max(...lines.map((t) => t.length)) }} data-anim="title">
+      <span className="sr-only">{label}</span>
+      <img className="os-title__cap" src={Y(cap)} alt="" aria-hidden="true" draggable="false" />
+      <span className="os-title__text" aria-hidden="true">
+        {lines.map((t) => <span key={t} className="os-title__line"><span>{t}</span></span>)}
+      </span>
+    </El>
+  );
+}
+
+export function Bubble({ tone = 'green', tail = 'bl', children, ...pos }) {
+  return <El {...pos} className={`os-bubble os-bubble--${tone} os-tail--${tail}`} data-anim="pop"><p>{children}</p></El>;
+}
+
+export function Pill({ tone, children, cursor = 'hand', ...pos }) {
+  return (
+    <El {...pos} className={`os-pill os-pill--${tone}`} data-anim="drop" data-click="">
+      <span>{children}</span>
+      {cursor && <img className="os-pill__cursor" src={Y(cursor)} alt="" aria-hidden="true" draggable="false" />}
+    </El>
+  );
+}
+
+export function Photo({ src, alt, pos: objPos, fit, kind = 'frame', caption, ...pos }) {
+  const style = {};
+  if (objPos) style.objectPosition = objPos;
+  if (fit) style.objectFit = fit;
+  return (
+    <El {...pos} as="figure" className={`os-photo os-photo--${kind}${fit === 'contain' ? ' os-photo--contain' : ''}`} data-anim="rise">
+      <img src={src} alt={alt} loading="lazy" decoding="async" style={style} />
+      {caption && <figcaption>{caption}</figcaption>}
+    </El>
+  );
+}
+
+// Win95 windows drawn with the template's own window pictures as 9-slice frames.
+export function Win({ kind = 'bar', title, children, className = '', ...pos }) {
+  return (
+    <El {...pos} className={`os-win os-win--${kind} ${className}`} data-anim="win">
+      {title && <span className="os-win__title">{title}</span>}
+      <div className="os-win__body">{children}</div>
+    </El>
+  );
+}
+
+export function Keywords({ words, tone = 'ink', ...pos }) {
+  return (
+    <El {...pos} className={`os-keys os-keys--${tone}`} data-anim="fade">
+      <b>KEYWORDS:</b>
+      <p>{words}</p>
+    </El>
+  );
+}
+
+export function LinkBtn({ href, children, ...pos }) {
+  return (
+    <El {...pos} className="os-link" data-anim="fade">
+      <a className="w95-btn" href={href} target="_blank" rel="noreferrer">{children} ▸</a>
+    </El>
+  );
+}
+
+export function Page({ id, bg, className = '', children, art = true, ...rest }) {
+  return (
+    <div id={id} className={`os-page os-page--${bg} ${className}`} {...rest}>
+      <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${bg}`)})` }} />
+      {art ? <div className="os-art">{children}</div> : children}
+    </div>
+  );
+}
+
+// A pinned slideshow: the hand cursor clicks each slide's label pill and the next slide
+// opens out of that click (a growing circle) while the old one sinks back. A Win95
+// taskbar jumps between slides. Phones get the slides stacked, each assembling once.
+//   slides: [{ id, bg, icon, task }]   render: (id) => the slide's artboard pieces
+export function SlideShow({ slides: list, render, label }) {
+  const root = useRef(null);
+  const st = useRef(null);
+  const tlRef = useRef(null);
+
+  const goSlide = (i) => {
+    const s = st.current;
+    const tl = tlRef.current;
+    if (!s || !tl) { document.getElementById(list[i].id)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    const t = tl.labels[`s${i}`] + 0.5;
+    scrollToY(s.start + (t / tl.duration()) * (s.end - s.start), { duration: 1.2 });
+  };
+
+  useEffect(() => addScrollResolver((id) => {
+    const i = list.findIndex((s) => s.id === id);
+    const s = st.current;
+    const tl = tlRef.current;
+    if (i < 0 || !s || !tl) return null;
+    return s.start + ((tl.labels[`s${i}`] + 0.5) / tl.duration()) * (s.end - s.start);
+  }), [list]);
+
+  useGSAP(() => {
+    const q = gsap.utils.selector(root);
+    const slides = q('.os-slide');
+    const mm = gsap.matchMedia();
+
+    // Decorative icons bob while the show is on screen.
+    if (!reducedMotion()) {
+      const bobs = q('.os-deco img').map((el, i) => gsap.to(el, { y: i % 2 ? -10 : 10, rotation: i % 3 ? 6 : -6, duration: 1.8 + (i % 5) * 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+      bobs.push(...q('.os-spin img').map((el) => gsap.to(el, { rotation: 360, duration: 1.6, repeat: -1, ease: 'steps(8)' })));
+      playWhileVisible(root.current, bobs);
+    }
+
+    mm.add({ desk: DESK, motion: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
+      const { desk, motion } = ctx.conditions;
+      if (!motion) return undefined;
+      if (!desk) {
+        slides.forEach((s) => {
+          const tl = enterTimeline(s).pause();
+          ScrollTrigger.create({ trigger: s, start: 'top 70%', once: true, onEnter: () => tl.play() });
+        });
+        return undefined;
+      }
+
+      root.current.classList.add('is-pinned');
+      const fine = window.matchMedia('(pointer: fine)').matches;
+      const onMove = (e) => {
+        root.current.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+        root.current.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+      };
+      if (fine) root.current.addEventListener('pointermove', onMove);
+
+      // Where each slide's label sits: the next slide opens out of it.
+      const origin = (s) => {
+        const pill = s.querySelector('[data-click]');
+        if (!pill) return { x: innerWidth / 2, y: innerHeight / 2 };
+        const p = offsetIn(pill, s);
+        return { x: p.x + pill.offsetWidth * 0.8, y: p.y + pill.offsetHeight / 2 };
+      };
+      const R = () => Math.hypot(innerWidth, innerHeight) * 1.05;
+      const tabs = q('.os-task__btn');
+
+      gsap.set(slides.slice(1), { visibility: 'hidden' });
+      const tl = gsap.timeline({ defaults: { ease: 'none' } });
+      // The first slide arrives with the page, before the pin.
+      gsap.fromTo(enterTimeline(slides[0]).pause(), { progress: 0 }, {
+        progress: 1, ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top 85%', end: 'top 15%', scrub: 0.8 },
+      });
+      slides.forEach((s, i) => {
+        tl.addLabel(`s${i}`).call(() => tabs.forEach((t, k) => t.setAttribute('aria-current', k === i)), null, '<');
+        tl.to({}, { duration: 1 });
+        const next = slides[i + 1];
+        if (!next) return;
+        const o = origin(s);
+        const hand = s.querySelector('[data-click] .os-pill__cursor');
+        if (hand) tl.to(hand, { scale: 0.8, x: -4, y: 4, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' });
+        tl.set(next, { visibility: 'visible' })
+          .fromTo(next, { clipPath: () => { const p = origin(s); return `circle(0px at ${p.x}px ${p.y}px)`; } },
+            { clipPath: () => { const p = origin(s); return `circle(${R()}px at ${p.x}px ${p.y}px)`; }, duration: 0.75, ease: 'power2.inOut' })
+          .to(s.querySelector('.os-art'), { scale: 0.93, duration: 0.75, ease: 'power2.inOut', transformOrigin: `${o.x}px ${o.y}px` }, '<')
+          .to(s.querySelector('.os-slide__shade'), { opacity: 0.6, duration: 0.75 }, '<')
+          .add(enterTimeline(next), '<0.3')
+          .set(s, { visibility: 'hidden' });
+      });
+      tl.call(() => tabs.forEach((t, k) => t.setAttribute('aria-current', k === slides.length - 1)));
+      tlRef.current = tl;
+      st.current = ScrollTrigger.create({
+        trigger: root.current, start: 'top top', end: () => `+=${tl.duration() * innerHeight * 0.55}`,
+        pin: true, scrub: 0.8, anticipatePin: 1, animation: tl, invalidateOnRefresh: true,
+      });
+      return () => {
+        st.current = null; tlRef.current = null;
+        root.current?.classList.remove('is-pinned');
+        root.current?.removeEventListener('pointermove', onMove);
+      };
+    });
+  }, { scope: root });
+
+  return (
+    <div className="os-show" ref={root}>
+      {list.map((s, i) => (
+        <section key={s.id} id={s.id} className={`os-slide os-page os-page--${s.bg}`} style={{ zIndex: i + 1 }} aria-label={s.task}>
+          <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${s.bg}`)})` }} />
+          <div className="os-art">{render(s.id)}</div>
+          <div className="os-slide__shade" aria-hidden="true" />
+        </section>
+      ))}
+      <nav className="os-task" aria-label={label}>
+        <img className="os-task__start" src={Y('start')} alt="" aria-hidden="true" />
+        {list.map((s, i) => (
+          <button key={s.id} type="button" className="os-task__btn" aria-current={i === 0} onClick={() => goSlide(i)}>
+            <img src={Y(s.icon)} alt="" aria-hidden="true" />{s.task}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}

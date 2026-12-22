@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { offScreen } from '@content';
-import { A } from '../assets';
-import { addScrollResolver, gsap, playWhileVisible, reducedMotion, ScrollTrigger, scrollToY, useGSAP } from '../lib/motion';
+import { gsap, playWhileVisible, reducedMotion, ScrollTrigger, useGSAP } from '../lib/motion';
 import { goToChannel } from '../lib/nav';
-import '../styles/offscreen.css';
+import { DESK, FRAMES, offsetIn, revealPages, Y } from '../lib/y2k';
+import { Bubble, Deco, El, Keywords, LinkBtn, Page, Photo, Pill, SlideShow, Title, Win } from '../components/Y2K';
 
 // CH 08: "Off Screen", built from the Y2K desktop template (Paint on a CRT, desktop
 // icons, Win95 windows, speech bubbles, glitter stickers). Life outside code:
@@ -15,123 +15,13 @@ import '../styles/offscreen.css';
 // Every slide is laid out on the template's own 1440 x 810 artboard. On phones the
 // artboard becomes a column and the absolute positions are ignored.
 
-const DESK = '(min-width: 901px) and (min-height: 560px)';
 const P = offScreen.photos;
 const L = offScreen.links;
-const Y = (n) => A[`y2k/${n}`];
-
-// The template's window, frame and pill pictures, for the CSS 9-slice frames.
-const FRAMES = {
-  '--y2k-pill': `url(${Y('pill')})`,
-  '--y2k-frame': `url(${Y('frame')})`,
-  '--y2k-winblue': `url(${Y('win-blue')})`,
-  '--y2k-winbar': `url(${Y('win-bar')})`,
-  '--y2k-winscroll': `url(${Y('win-scroll')})`,
-  '--y2k-glass': `url(${Y('win-glass')})`,
-  '--y2k-paintbg': `url(${Y('bg-paint')})`,
-};
 
 const PALETTE = [
   ['#000000', '#686868', '#660003', '#686a04', '#0e6b03', '#0d6967', '#000067', '#660067', '#68692b', '#062c2b', '#0b61fe', '#042867', '#2900fe', '#662a03'],
   ['#fefefe', '#afafaf', '#fb0007', '#ffff0b', '#22ff07', '#21fffe', '#0000fe', '#fb00fe', '#ffff68', '#22ff68', '#6dfffe', '#675ffe', '#fb0068', '#fc642c'],
 ];
-
-// Distance from `el` to `anc`, ignoring CSS transforms (the artboard is zoomed and tilted).
-function offsetIn(el, anc) {
-  let x = 0;
-  let y = 0;
-  while (el && el !== anc) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-  return { x, y };
-}
-
-// ---------- artboard pieces ----------
-function El({ x, y, w, h, r, z, as: Tag = 'div', className = '', style, children, ...rest }) {
-  const vars = { '--x': x, '--y': y, '--w': w, '--h': h, zIndex: z, ...style };
-  if (r) vars['--r'] = `${r}deg`;
-  return <Tag className={`os-el ${className}`} style={vars} {...rest}>{children}</Tag>;
-}
-
-function Deco({ n, d = 1, className = '', ...pos }) {
-  return (
-    <El {...pos} className={`os-deco ${className}`} style={{ '--d': d }} aria-hidden="true" data-anim="deco">
-      <img decoding="async" src={Y(n)} alt="" draggable="false" />
-    </El>
-  );
-}
-
-// Pixel script capital from the template, then the rest in thin uppercase. The text
-// tucks into the capital's flourish, so it needs the capital's shape (width / height).
-const CAP_AR = { A: 1.48, B: 1.43, C: 0.82, F: 1.42, H: 1.69, M: 1.67, R: 1.29, W: 2 };
-function Title({ cap, lines, label, color, size = 120, ...pos }) {
-  const ar = CAP_AR[cap.split('-')[1]] ?? 1.4;
-  return (
-    <El {...pos} as="h3" className="os-title" style={{ '--c': color, '--fs': size, '--ar': ar }} data-anim="title">
-      <span className="sr-only">{label}</span>
-      <img className="os-title__cap" src={Y(cap)} alt="" aria-hidden="true" draggable="false" />
-      <span className="os-title__text" aria-hidden="true">
-        {lines.map((t) => <span key={t} className="os-title__line"><span>{t}</span></span>)}
-      </span>
-    </El>
-  );
-}
-
-function Bubble({ tone = 'green', tail = 'bl', children, ...pos }) {
-  return <El {...pos} className={`os-bubble os-bubble--${tone} os-tail--${tail}`} data-anim="pop"><p>{children}</p></El>;
-}
-
-function Pill({ tone, children, cursor = 'hand', ...pos }) {
-  return (
-    <El {...pos} className={`os-pill os-pill--${tone}`} data-anim="drop" data-click="">
-      <span>{children}</span>
-      {cursor && <img className="os-pill__cursor" src={Y(cursor)} alt="" aria-hidden="true" draggable="false" />}
-    </El>
-  );
-}
-
-function Photo({ src, alt, pos: objPos, kind = 'frame', caption, ...pos }) {
-  return (
-    <El {...pos} as="figure" className={`os-photo os-photo--${kind}`} data-anim="rise">
-      <img src={src} alt={alt} loading="lazy" decoding="async" style={objPos ? { objectPosition: objPos } : undefined} />
-      {caption && <figcaption>{caption}</figcaption>}
-    </El>
-  );
-}
-
-// Win95 windows drawn with the template's own window pictures as 9-slice frames.
-function Win({ kind = 'bar', title, children, className = '', ...pos }) {
-  return (
-    <El {...pos} className={`os-win os-win--${kind} ${className}`} data-anim="win">
-      {title && <span className="os-win__title">{title}</span>}
-      <div className="os-win__body">{children}</div>
-    </El>
-  );
-}
-
-function Keywords({ words, tone = 'ink', ...pos }) {
-  return (
-    <El {...pos} className={`os-keys os-keys--${tone}`} data-anim="fade">
-      <b>KEYWORDS:</b>
-      <p>{words}</p>
-    </El>
-  );
-}
-
-function LinkBtn({ href, children, ...pos }) {
-  return (
-    <El {...pos} className="os-link" data-anim="fade">
-      <a className="w95-btn" href={href} target="_blank" rel="noreferrer">{children} ▸</a>
-    </El>
-  );
-}
-
-function Page({ id, bg, className = '', children, art = true, ...rest }) {
-  return (
-    <div id={id} className={`os-page os-page--${bg} ${className}`} {...rest}>
-      <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${bg}`)})` }} />
-      {art ? <div className="os-art">{children}</div> : children}
-    </div>
-  );
-}
 
 // ---------- 1. the desktop ----------
 const ICONS = [
@@ -338,7 +228,7 @@ function MoreThanCode() {
           <ul>
             {offScreen.roles.map((r, i) => (
               <li key={r.role}>
-                <img src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-font2'][i])} alt="" aria-hidden="true" />
+                <img src={Y(['ic-pencil', 'ic-bucket', 'ic-dropper', 'ic-select', 'ic-cd', 'ic-star-select', 'ic-font2'][i])} alt="" aria-hidden="true" />
                 <span><mark>{r.role}</mark><small>{r.where}</small></span>
               </li>
             ))}
@@ -362,6 +252,7 @@ const SLIDES = [
   { id: 'os-kkn', bg: 'glitter', icon: 'ic-folder', task: 'KKN Suru' },
   { id: 'os-band', bg: 'sky', icon: 'ic-cd', task: 'Band' },
   { id: 'os-lead', bg: 'glitter', icon: 'ic-floppy', task: 'Staff Muda' },
+  { id: 'os-mentor', bg: 'sky', icon: 'ic-star-select', task: 'Mentor' },
   { id: 'os-class', bg: 'paper', icon: 'ic-font', task: 'My Class' },
   { id: 'os-hello', bg: 'fjord', icon: 'ic-mail', task: 'Hello' },
 ];
@@ -395,10 +286,11 @@ function SlideContent({ id }) {
           <p className="os-win__keys">EMCEE · CULTURAL EVENTS · COMMITTEE · MALANG</p>
         </Win>
         <Photo src={P.ratna} alt="Alief as MC at a Rumah Budaya Ratna event in Malang" x={990} y={70} w={270} h={390} r={3} pos="50% 40%" />
+        <Photo src={P.ratnaCrew} alt="Alief with the Rumah Budaya Ratna crew and guests at Lembar Pertama" x={620} y={250} w={340} h={254} r={-3} pos="50% 40%" />
         <Deco n="ic-select" x={40} y={250} w={80} d={18} />
         <Deco n="ic-cd" x={1250} y={60} w={86} d={22} />
         <Deco n="ic-magnifier" x={1265} y={300} w={86} d={16} />
-        <Deco n="ic-notepad-red" x={820} y={360} w={86} d={20} />
+        <Deco n="ic-notepad-red" x={40} y={650} w={80} d={20} />
       </>
     );
     case 'os-kkn': return (
@@ -419,7 +311,7 @@ function SlideContent({ id }) {
       <>
         <Photo src={P.selfie} alt="Alief" kind="tile" x={85} y={60} w={180} h={180} pos="55% 35%" />
         <Win kind="glass" x={330} y={50} w={540} h={300} className="os-glasstext">
-          <p>Lead vocalist of <b>Idoobandtoo</b>, a band I share with friends from campus.</p>
+          <p>Vocalist of <b>Idoobandtoo</b>, a band I share with friends from campus.</p>
           <p>Singing live is my favourite way to switch off from code, and it keeps me at home in front of a crowd.</p>
         </Win>
         <Pill tone="orange" x={640} y={300} z={3}>Idoobandtoo</Pill>
@@ -452,6 +344,24 @@ function SlideContent({ id }) {
         <Deco n="st-starsmile" x={640} y={620} w={80} d={16} />
         <Deco n="st-gem-green" x={600} y={70} w={34} d={26} />
         <Deco n="st-gem-blue" x={1300} y={470} w={40} d={20} />
+      </>
+    );
+    case 'os-mentor': return (
+      <>
+        <Title cap="L-i-green" lines={['NTRIVIA', 'MENTOR']} label="INTRIVIA mentor" color="#0cd828" size={110} x={80} y={70} />
+        <Photo src={P.intrivia} alt="Alief's INTRIVIA group of new Informatics Engineering students" x={720} y={50} w={620} h={242} r={2} />
+        <Photo src={P.intriviaCollage} alt="Moments from the INTRIVIA sessions" kind="tile" x={90} y={330} w={420} h={258} />
+        <Win kind="glass" x={560} y={330} w={470} h={250} className="os-glasstext">
+          <p>Mentor at <b>INTRIVIA</b>, the department introduction (ospek departemen) for new Informatics Engineering students at FILKOM UB, guiding my group through their first days in the department.</p>
+        </Win>
+        <Pill tone="green" x={600} y={600} z={3}>INTRIVIA · TIF FILKOM UB</Pill>
+        <Photo src={P.intrivia2} alt="The same INTRIVIA group at the end of the program" kind="tile" x={1080} y={370} w={300} h={138} />
+        <Win kind="bar" title="KEYWORDS:" x={1060} y={580} w={330} h={130} className="os-keywin">
+          <p>MENTORING, ORIENTATION, PUBLIC SPEAKING, TEAMWORK</p>
+        </Win>
+        <Deco n="st-starsmile" x={610} y={240} w={76} d={18} />
+        <Deco n="ic-star-select" x={60} y={640} w={80} d={14} />
+        <Deco n="px-yellow" x={1350} y={320} w={40} d={24} />
       </>
     );
     case 'os-class': return (
@@ -493,140 +403,6 @@ function SlideContent({ id }) {
   }
 }
 
-// Entrance for one slide's pieces; used by the pinned show and by the stacked phone layout.
-function enterTimeline(slide) {
-  const q = gsap.utils.selector(slide);
-  const tl = gsap.timeline();
-  const add = (sel, vars, at) => { const els = q(sel); if (els.length) tl.from(els, vars, at); };
-  add('[data-anim="title"] .os-title__cap', { xPercent: -30, opacity: 0, rotation: -12, duration: 0.5, ease: 'back.out(1.8)' }, 0);
-  add('[data-anim="title"] .os-title__line > span', { yPercent: 105, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, 0.05);
-  add('[data-anim="rise"], [data-anim="win"]', { y: 60, scale: 0.9, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'back.out(1.4)' }, 0.05);
-  add('[data-anim="pop"]', { scale: 0.2, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out(2)' }, 0.2);
-  add('[data-anim="drop"]', { y: -50, opacity: 0, duration: 0.5, ease: 'bounce.out' }, 0.3);
-  add('[data-anim="fade"]', { y: 16, opacity: 0, duration: 0.4, stagger: 0.06 }, 0.35);
-  add('[data-anim="deco"]', { scale: 0, rotation: () => gsap.utils.random(-60, 60), duration: 0.5, stagger: 0.04, ease: 'back.out(2)' }, 0.25);
-  return tl;
-}
-
-function Show() {
-  const root = useRef(null);
-  const st = useRef(null);
-  const tlRef = useRef(null);
-
-  const goSlide = (i) => {
-    const s = st.current;
-    const tl = tlRef.current;
-    if (!s || !tl) { document.getElementById(SLIDES[i].id)?.scrollIntoView({ behavior: 'smooth' }); return; }
-    const t = tl.labels[`s${i}`] + 0.5;
-    scrollToY(s.start + (t / tl.duration()) * (s.end - s.start), { duration: 1.2 });
-  };
-
-  useEffect(() => addScrollResolver((id) => {
-    const i = SLIDES.findIndex((s) => s.id === id);
-    const s = st.current;
-    const tl = tlRef.current;
-    if (i < 0 || !s || !tl) return null;
-    return s.start + ((tl.labels[`s${i}`] + 0.5) / tl.duration()) * (s.end - s.start);
-  }), []);
-
-  useGSAP(() => {
-    const q = gsap.utils.selector(root);
-    const slides = q('.os-slide');
-    const mm = gsap.matchMedia();
-
-    // Decorative icons bob while the show is on screen.
-    if (!reducedMotion()) {
-      const bobs = q('.os-deco img').map((el, i) => gsap.to(el, { y: i % 2 ? -10 : 10, rotation: i % 3 ? 6 : -6, duration: 1.8 + (i % 5) * 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-      bobs.push(...q('.os-spin img').map((el) => gsap.to(el, { rotation: 360, duration: 1.6, repeat: -1, ease: 'steps(8)' })));
-      playWhileVisible(root.current, bobs);
-    }
-
-    mm.add({ desk: DESK, motion: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
-      const { desk, motion } = ctx.conditions;
-      if (!motion) return undefined;
-      if (!desk) {
-        slides.forEach((s) => {
-          const tl = enterTimeline(s).pause();
-          ScrollTrigger.create({ trigger: s, start: 'top 70%', once: true, onEnter: () => tl.play() });
-        });
-        return undefined;
-      }
-
-      root.current.classList.add('is-pinned');
-      const fine = window.matchMedia('(pointer: fine)').matches;
-      const onMove = (e) => {
-        root.current.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
-        root.current.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
-      };
-      if (fine) root.current.addEventListener('pointermove', onMove);
-
-      // Where each slide's label sits: the next slide opens out of it.
-      const origin = (s) => {
-        const pill = s.querySelector('[data-click]');
-        if (!pill) return { x: innerWidth / 2, y: innerHeight / 2 };
-        const p = offsetIn(pill, s);
-        return { x: p.x + pill.offsetWidth * 0.8, y: p.y + pill.offsetHeight / 2 };
-      };
-      const R = () => Math.hypot(innerWidth, innerHeight) * 1.05;
-      const tabs = q('.os-task__btn');
-
-      gsap.set(slides.slice(1), { visibility: 'hidden' });
-      const tl = gsap.timeline({ defaults: { ease: 'none' } });
-      // The first slide arrives with the page, before the pin.
-      gsap.fromTo(enterTimeline(slides[0]).pause(), { progress: 0 }, {
-        progress: 1, ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top 85%', end: 'top 15%', scrub: 0.8 },
-      });
-      slides.forEach((s, i) => {
-        tl.addLabel(`s${i}`).call(() => tabs.forEach((t, k) => t.setAttribute('aria-current', k === i)), null, '<');
-        tl.to({}, { duration: 1 });
-        const next = slides[i + 1];
-        if (!next) return;
-        const o = origin(s);
-        const hand = s.querySelector('[data-click] .os-pill__cursor');
-        if (hand) tl.to(hand, { scale: 0.8, x: -4, y: 4, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' });
-        tl.set(next, { visibility: 'visible' })
-          .fromTo(next, { clipPath: () => { const p = origin(s); return `circle(0px at ${p.x}px ${p.y}px)`; } },
-            { clipPath: () => { const p = origin(s); return `circle(${R()}px at ${p.x}px ${p.y}px)`; }, duration: 0.75, ease: 'power2.inOut' })
-          .to(s.querySelector('.os-art'), { scale: 0.93, duration: 0.75, ease: 'power2.inOut', transformOrigin: `${o.x}px ${o.y}px` }, '<')
-          .to(s.querySelector('.os-slide__shade'), { opacity: 0.6, duration: 0.75 }, '<')
-          .add(enterTimeline(next), '<0.3')
-          .set(s, { visibility: 'hidden' });
-      });
-      tl.call(() => tabs.forEach((t, k) => t.setAttribute('aria-current', k === slides.length - 1)));
-      tlRef.current = tl;
-      st.current = ScrollTrigger.create({
-        trigger: root.current, start: 'top top', end: () => `+=${tl.duration() * innerHeight * 0.55}`,
-        pin: true, scrub: 0.8, anticipatePin: 1, animation: tl, invalidateOnRefresh: true,
-      });
-      return () => {
-        st.current = null; tlRef.current = null;
-        root.current?.classList.remove('is-pinned');
-        root.current?.removeEventListener('pointermove', onMove);
-      };
-    });
-  }, { scope: root });
-
-  return (
-    <div className="os-show" ref={root}>
-      {SLIDES.map((s, i) => (
-        <section key={s.id} id={s.id} className={`os-slide os-page os-page--${s.bg}`} style={{ zIndex: i + 1 }} aria-label={s.task}>
-          <div className="os-page__bg" aria-hidden="true" style={{ backgroundImage: `url(${Y(`bg-${s.bg}`)})` }} />
-          <div className="os-art"><SlideContent id={s.id} /></div>
-          <div className="os-slide__shade" aria-hidden="true" />
-        </section>
-      ))}
-      <nav className="os-task" aria-label="Off Screen slides">
-        <img className="os-task__start" src={Y('start')} alt="" aria-hidden="true" />
-        {SLIDES.map((s, i) => (
-          <button key={s.id} type="button" className="os-task__btn" aria-current={i === 0} onClick={() => goSlide(i)}>
-            <img src={Y(s.icon)} alt="" aria-hidden="true" />{s.task}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
 
 export default function OffScreen() {
   const root = useRef(null);
@@ -635,10 +411,7 @@ export default function OffScreen() {
     const q = gsap.utils.selector(root);
     if (reducedMotion()) return;
     // "More than code" and "Core strengths" assemble as they scroll in.
-    q('.os-reveal').forEach((page) => {
-      const tl = enterTimeline(page).pause();
-      gsap.fromTo(tl, { progress: 0 }, { progress: 1, ease: 'none', scrollTrigger: { trigger: page, start: 'top 80%', end: 'top 10%', scrub: 0.8 } });
-    });
+    revealPages(q('.os-reveal'));
     gsap.from(q('.os-skills li'), {
       scale: 0, rotation: () => gsap.utils.random(-25, 25), stagger: 0.06, ease: 'back.out(2)',
       scrollTrigger: { trigger: q('.os-skills')[0], start: 'top 75%', end: 'top 35%', scrub: 0.8 },
@@ -651,7 +424,7 @@ export default function OffScreen() {
     <section id="off-screen" className="channel os" ref={root} style={FRAMES}>
       <Desktop goTo={goTo} />
       <MoreThanCode />
-      <Show />
+      <SlideShow slides={SLIDES} render={(id) => <SlideContent id={id} />} label="Off Screen slides" />
     </section>
   );
 }

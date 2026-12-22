@@ -234,7 +234,8 @@
   .os-art { --u: .82px; width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 96px 20px 80px; }
   .os-el { position: relative; left: auto; top: auto; width: auto; height: auto; max-width: 100%; }
   .os-deco { display: none; }
-  .os-title { order: -2; font-size: clamp(42px, 12.5vw, 76px); align-self: flex-start; margin: 10px 0 8px 8px; }
+  /* shrink long titles so the widest line (cap + letters) still fits the screen */
+  .os-title { order: -2; font-size: min(clamp(42px, 12.5vw, 76px), calc((100vw - 56px) / (var(--len) * .7 + var(--ar) * 1.2))); align-self: flex-start; margin: 10px 0 8px 8px; }
   .os-bubble { width: 100%; font-size: 16px; }
   .os-photo { width: min(100%, calc(var(--w) * 1.25px)); aspect-ratio: var(--w) / var(--h); }
   .os-photo--cutout { width: min(78%, 340px); aspect-ratio: auto; }

@@ -17,8 +17,8 @@ It plays like an old TV: scroll (or press the remote) to flip through nine chann
 | 04 | Skills | A 3D retro computer and draggable windows of tools |
 | 05 | Now Showing | Every project, screened in a 3D cinema |
 | 06 | Awards & Orgs | Win95 dialogs for awards and organizations |
-| 07 | History | Education and work, told as a sideways history of computers |
-| 08 | Off Screen | Life outside code on a Y2K desktop: a Paint canvas you can draw on, podcast and stage hosting, KKN, band, leadership and teaching |
+| 07 | Highlights | SMK Telkom Malang and Brawijaya, work history led by the research internship, then five project slides: DNA-binding protein prediction, BSARec, PhagOS, Karhutla IDC and PULIH |
+| 08 | Off Screen | Life outside code on a Y2K desktop: a Paint canvas you can draw on, podcast and stage hosting, KKN, band, leadership, mentoring and teaching |
 | 09 | Get In Touch | Contact links, an email window and the closing credits |
 
 Press **1 to 9** on the keyboard, or open the remote in the corner, to jump to any channel.

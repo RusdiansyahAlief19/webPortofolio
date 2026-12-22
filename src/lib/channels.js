@@ -7,7 +7,7 @@ export const CHANNELS = [
   { id: 'skills', no: '04', name: 'Skills' },
   { id: 'projects', no: '05', name: 'Now Showing' },
   { id: 'achievements', no: '06', name: 'Awards & Orgs' },
-  { id: 'experience', no: '07', name: 'History' },
+  { id: 'experience', no: '07', name: 'Highlights' },
   { id: 'off-screen', no: '08', name: 'Off Screen' },
   { id: 'contact', no: '09', name: 'Get In Touch' },
 ];

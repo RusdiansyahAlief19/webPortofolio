@@ -317,7 +317,9 @@ export const education = [
     type: 'Education',
     title: 'Software Engineering',
     organization: 'SMK Telkom Malang, Malang, East Java',
-    description: 'Focus: Object-Oriented Programming, Web Development, Databases.'
+    description: 'Focus: Object-Oriented Programming, Web Development, Databases.',
+    photo: '/assets/images/highlights/smk-tour.webp',
+    photo_caption: 'factory tour with XI RPL 6, December 2022'
   }
 ];
 
@@ -365,14 +367,15 @@ export const offScreen = {
   intro: [
     "Off screen, I'm usually holding a microphone: hosting podcasts and cultural events around Malang.",
     'During KKN I was the village vice-coordinator in Desa Suru, and I finished by teaching the kids at the village school.',
-    'I also lead committees, sing in a band and help the next batch of informatics students build their first systems.',
+    'I also lead committees, sing in a band, mentor new students and help the next batch of informatics students build their first systems.',
   ],
   roles: [
     { role: 'MC & Podcast Host', where: 'HMDTIF FILKOM UB' },
     { role: 'MC & Committee', where: 'Rumah Budaya Ratna, Malang' },
     { role: 'Village Vice-Coordinator', where: 'KKN MMD FILKOM 42, Desa Suru' },
     { role: 'Head of Committee', where: 'Upgrading Staff Muda, HMDTIF' },
-    { role: 'Lead Vocalist', where: 'Idoobandtoo' },
+    { role: 'Vocalist', where: 'Idoobandtoo' },
+    { role: 'Mentor', where: 'INTRIVIA, Informatics FILKOM UB' },
     { role: 'Teaching Assistant', where: 'Systems Analysis & Design' },
   ],
   skills: ['Public Speaking', 'Event Hosting', 'Leadership', 'Coordination', 'Mentoring', 'Stage Presence', 'Community Work', 'Teamwork'],
@@ -385,6 +388,10 @@ export const offScreen = {
     selfie: `${OS}selfie.webp`,
     podcast: `${OS}podcast.webp`,
     ratna: `${OS}rbr.webp`,
+    ratnaCrew: `${OS}rbr-group.webp`,
+    intrivia: `${OS}intrivia-group.webp`,
+    intriviaCollage: `${OS}intrivia-collage.webp`,
+    intrivia2: `${OS}intrivia-group2.webp`,
     kkn: `${OS}kkn.webp`,
     volunteer: `${OS}volunteer.webp`,
     staff: `${OS}staffmuda.webp`,

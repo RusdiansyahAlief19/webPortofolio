@@ -1,0 +1,63 @@
+/* ============ CH 07 · Highlights (Y2K desktop template, shared pieces in y2k.css) ============ */
+
+/* education list in the glass window */
+.hl-edu ul { gap: calc(30 * var(--u)); }
+.hl-edu li { align-items: start; }
+.hl-edu li img { margin-top: calc(4 * var(--u)); }
+.hl-edu mark { font-size: calc(22 * var(--u)); }
+.hl-edu small { font-size: calc(16 * var(--u)); }
+.hl-edu em { display: block; margin: calc(8 * var(--u)) 0 0 calc(12 * var(--u)); font-style: normal; font-size: calc(16 * var(--u)); line-height: 1.4; color: #333; }
+
+/* research window: the button leads to the BSARec slide */
+.hl-res .w95-btn { font-size: max(13px, calc(17 * var(--u))); margin-top: calc(4 * var(--u)); }
+
+/* project icons floating on the glitter */
+.hl-proj button { display: grid; justify-items: center; gap: calc(10 * var(--u)); width: 100%; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.hl-proj__thumb {
+  display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #fff; border-radius: calc(16 * var(--u));
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, .85), 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(255, 62, 254, .25);
+  transition: transform .3s cubic-bezier(.2, .9, .25, 1.4), box-shadow .3s;
+}
+.hl-proj__thumb--fire {
+  display: grid; place-content: center; text-align: center; color: #fff; font-size: calc(16 * var(--u)); letter-spacing: .08em; text-transform: uppercase;
+  background: radial-gradient(circle at 50% 120%, #fdff00, #ff4f00 45%, #8b0000 90%);
+}
+.hl-proj__thumb--fire b { display: block; font: 400 calc(46 * var(--u)) / 1 'Arimo', Arial, sans-serif; letter-spacing: -.02em; }
+.hl-proj__label { font-size: calc(18 * var(--u)); text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.hl-proj button:hover .hl-proj__thumb, .hl-proj button:focus-visible .hl-proj__thumb {
+  transform: translateY(-6px) rotate(-3deg) scale(1.04);
+  box-shadow: 0 0 0 calc(3 * var(--u)) #ff8dfe, 0 calc(18 * var(--u)) calc(34 * var(--u)) rgba(255, 62, 254, .45);
+}
+.hl-proj button:focus-visible { outline: 3px dashed #ff8dfe; outline-offset: 8px; }
+.hl-lede p { margin: 0; color: #fff; text-align: center; font-size: calc(21 * var(--u)); line-height: 1.45; }
+
+/* result, log and stats windows */
+.hl-result .os-win__body { font-size: calc(15 * var(--u)); }
+.hl-result b { display: block; font: 400 calc(32 * var(--u)) / 1.1 'Arimo', Arial, sans-serif; color: #1700d1; letter-spacing: .02em; }
+.hl-log .os-win__body { padding-top: calc(18 * var(--u)); }
+.hl-log p { margin: 0 0 .5em; font: calc(21 * var(--u)) / 1.05 var(--f-pixel); color: #0a6b16; }
+.hl-log p::before { content: '> '; }
+.hl-stats .os-win__body { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--u)); align-content: center; }
+.hl-stat {
+  padding: calc(14 * var(--u)) calc(10 * var(--u)); text-align: center; background: #fff;
+  box-shadow: inset calc(-3 * var(--u)) calc(-3 * var(--u)) #c3c3c3, inset calc(3 * var(--u)) calc(3 * var(--u)) #5d5d5d;
+}
+.hl-stat b { display: block; font: 400 calc(36 * var(--u)) / 1.05 'Arimo', Arial, sans-serif; color: #1700d1; }
+.hl-stat span { display: block; margin-top: calc(6 * var(--u)); font-size: calc(13 * var(--u)); letter-spacing: .05em; text-transform: uppercase; }
+
+/* phones and short screens: the artboard is a column (see y2k.css) */
+@media (max-width: 900px), (max-height: 559px) {
+  .hl-intro .os-art { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 26px 14px; }
+  .hl-intro .os-title, .hl-lede { flex-basis: 100%; }
+  .hl-proj { width: 42%; max-width: 200px; }
+  .hl-proj__label { font-size: 14px; }
+  .hl-proj__thumb--fire b { font-size: 34px; }
+  .hl-lede p { font-size: 16px; }
+  .hl-edu mark { font-size: 17px; }
+  .hl-edu small, .hl-edu em { font-size: 14px; }
+  .hl-stats .os-win__body { gap: 10px; }
+  .hl-stat b { font-size: 26px; }
+  .hl-stat span { font-size: 11px; }
+  .hl-log p { font-size: 18px; }
+  .hl-result b { font-size: 26px; }
+}

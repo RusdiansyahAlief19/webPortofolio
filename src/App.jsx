@@ -8,7 +8,7 @@ import AIFocus from './channels/AIFocus';
 import Desk from './channels/Desk';
 import Projects from './channels/Projects';
 import Awards from './channels/Awards';
-import History from './channels/History';
+import Highlights from './channels/Highlights';
 import OffScreen from './channels/OffScreen';
 import Contact from './channels/Contact';
 import Seam from './components/Seam';
@@ -58,7 +58,7 @@ export default function App() {
         <Seam from="05" to="06" />
         <Awards />
         <Seam from="06" to="07" />
-        <History />
+        <Highlights />
         <Seam from="07" to="08" />
         <OffScreen />
         <Seam from="08" to="09" />
