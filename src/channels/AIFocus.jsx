@@ -11,10 +11,12 @@ import '../styles/history.css';
 // bottom-left), measured on the halftone pictures in percent of the image. The
 // monitors are photographed at an angle, so each screen is stretched onto its
 // corners with a perspective transform and leans exactly like its monitor.
+// w, h: the picture's own size, so its space is kept while it is still loading (a jump
+// down the page would otherwise land short when it arrives).
 const PCS = {
-  rag: { src: A['history/pc-terminal'], quad: [[19.7, 7.43], [76.53, 7.53], [76.53, 43.81], [19.7, 43.81]] },
-  log: { src: A['history/pc-ibm'], quad: [[26.6, 12.3], [67.92, 9.16], [68.46, 44.16], [27.62, 48.29]] },
-  hand: { src: A['history/mac'], quad: [[18.54, 14.06], [51.39, 10.85], [51.96, 41.08], [19.65, 45.1]] },
+  rag: { src: A['history/pc-terminal'], w: 822, h: 958, quad: [[19.7, 7.43], [76.53, 7.53], [76.53, 43.81], [19.7, 43.81]] },
+  log: { src: A['history/pc-ibm'], w: 840, h: 746, quad: [[26.6, 12.3], [67.92, 9.16], [68.46, 44.16], [27.62, 48.29]] },
+  hand: { src: A['history/mac'], w: 859, h: 747, quad: [[18.54, 14.06], [51.39, 10.85], [51.96, 41.08], [19.65, 45.1]] },
 };
 
 // CSS matrix3d that maps a w x h box onto the quad p (pixels), corners in the
@@ -141,7 +143,7 @@ export default function AIFocus() {
             <article key={item.title} className="ai__col">
               <div className="ai__pc">
                 <Starburst className="ai__burst" spikes={18} inner={0.55} />
-                <img loading="lazy" decoding="async" src={pc.src} alt="" draggable="false" />
+                <img loading="lazy" decoding="async" src={pc.src} width={pc.w} height={pc.h} alt="" draggable="false" />
                 <CrtScreen quad={pc.quad}><Screen /></CrtScreen>
               </div>
               <div className="ai__band">

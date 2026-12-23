@@ -446,12 +446,12 @@ export default function OffScreen() {
     const undo = livePieces(root.current);
     if (reducedMotion()) return undo;
     // "More than code" and "Core strengths" assemble as they scroll in.
-    revealPages(q('.os-reveal'));
+    const unreveal = revealPages(q('.os-reveal'));
     gsap.from(q('.os-skills li'), {
       scale: 0, rotation: () => gsap.utils.random(-25, 25), stagger: 0.06, ease: 'back.out(2)',
       scrollTrigger: { trigger: q('.os-skills')[0], start: 'top 75%', end: 'top 35%', scrub: 0.8 },
     });
-    return undo;
+    return () => { undo(); unreveal(); };
   }, { scope: root });
 
   const goTo = (id) => (id === 'contact' ? goToChannel('contact') : goToChannel(id));

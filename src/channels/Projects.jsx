@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { projects } from '@content';
 import { A } from '../assets';
-import { addScrollResolver, gsap, ScrollTrigger, SplitText, useGSAP, reducedMotion, scrollToY } from '../lib/motion';
+import { addScrollResolver, gsap, ScrollTrigger, SplitText, useGSAP, reducedMotion, scrollToY, whenNear, requestRefresh } from '../lib/motion';
 import '../styles/cinema.css';
 
 // CH 06: "Cinema" template: the curtain opens on a 3D theatre and every
@@ -47,16 +47,17 @@ function Theatre() {
   useEffect(() => {
     let cancelled = false;
     let mounted;
-    (document.fonts?.load('150px Gloock') ?? Promise.resolve())
+    const stop = whenNear(stage.current, () => (document.fonts?.load('150px Gloock') ?? Promise.resolve())
       .then(() => import('../three/Cinema.js'))
-      .then(({ mountCinema }) => mountCinema(stage.current, projects))
+      .then(({ mountCinema }) => (cancelled ? null : mountCinema(stage.current, projects)))
       .then((a) => {
+        if (!a) return;
         if (cancelled) { a.dispose(); return; }
         mounted = a;
         api.current = a;
         a.show(idxRef.current);
-      });
-    return () => { cancelled = true; mounted?.dispose(); api.current = null; };
+      }), { screens: 2, warm: true });
+    return () => { cancelled = true; stop(); mounted?.dispose(); api.current = null; };
   }, []);
 
   // A project id (from AI focus or a skill) resolves to its moment in the pin.
@@ -175,7 +176,13 @@ export default function Projects() {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  useEffect(() => { ScrollTrigger.refresh(); }, [theatre]);
+  // Re-measure only when the layout really switches; the first measure happens on load.
+  const shownLayout = useRef(theatre);
+  useEffect(() => {
+    if (shownLayout.current === theatre) return;
+    shownLayout.current = theatre;
+    requestRefresh();
+  }, [theatre]);
   if (reducedMotion()) return <TicketList />;
   return theatre ? <Theatre /> : <TicketList />;
 }

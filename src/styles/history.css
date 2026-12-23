@@ -17,7 +17,7 @@
 .ai__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); padding: 60px 5vw 90px; max-width: 1400px; margin: 0 auto; perspective: 1400px; }
 .ai__col { display: flex; flex-direction: column; }
 .ai__pc { position: relative; width: 82%; margin: 0 auto -6%; z-index: 2; }
-.ai__pc img { width: 100%; position: relative; z-index: 1; filter: drop-shadow(6px 10px 0 rgba(36,55,114,.18)); }
+.ai__pc img { width: 100%; height: auto; position: relative; z-index: 1; filter: drop-shadow(6px 10px 0 rgba(36,55,114,.18)); }
 .ai__burst { position: absolute; width: 120%; left: -10%; top: -12%; color: var(--hist-navy); z-index: 0; opacity: .95; }
 .ai__screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; container-type: size; z-index: 2; background: #050505; overflow: hidden; display: grid; place-items: center; border-radius: 5% / 6.5%;
   box-shadow: inset 0 0 18px rgba(130,255,170,.18); }

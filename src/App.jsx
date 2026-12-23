@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { CHANNELS, burst, setChannel } from './lib/channels';
-import { ScrollTrigger, startSmoothScroll, useGSAP } from './lib/motion';
+import { requestRefresh, ScrollTrigger, startSmoothScroll, useGSAP } from './lib/motion';
 import TVChrome from './components/TVChrome';
 import Remote from './components/Remote';
 import Dock from './components/Dock';
@@ -29,20 +29,38 @@ export default function App() {
         },
       });
     });
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
-    window.addEventListener('load', refresh);
-    // Lazy images change the page height after load; re-measure every trigger when it does.
+    // ScrollTrigger measures once when the pins are made. After that the page re-measures
+    // only when something moved, such as text in a font that came in later, or a section
+    // that changed height (lazy images). Each pass costs a few hundred ms, so requests
+    // are merged.
+    const refresh = () => requestRefresh();
     const main = document.querySelector('main');
-    let last = 0;
-    let timer = 0;
+    // Where every trigger sits in the layout (offsets ignore the animated transforms).
+    const top = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const shape = () => ScrollTrigger.getAll()
+      .map(({ trigger: el }) => (el instanceof HTMLElement ? `${top(el)}/${el.offsetHeight}` : ''))
+      .join();
+    let measured = '';
+    const onLoad = () => (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (shape() !== measured) refresh();
+    });
+    if (document.readyState === 'complete') onLoad();
+    else window.addEventListener('load', onLoad, { once: true });
+    let last = main.getBoundingClientRect().height;
     const ro = new ResizeObserver(([e]) => {
       if (Math.abs(e.contentRect.height - last) < 2) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => { refresh(); last = main.getBoundingClientRect().height; }, 300);
+      last = e.contentRect.height;
+      refresh();
     });
     ro.observe(main);
-    return () => { window.removeEventListener('load', refresh); ro.disconnect(); clearTimeout(timer); };
+    // A re-measure resizes the pin spacers; that is not a reason to re-measure again.
+    const settle = () => { last = main.getBoundingClientRect().height; measured = shape(); };
+    ScrollTrigger.addEventListener('refresh', settle);
+    return () => {
+      window.removeEventListener('load', onLoad);
+      ro.disconnect();
+      ScrollTrigger.removeEventListener('refresh', settle);
+    };
   });
 
   return (

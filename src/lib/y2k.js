@@ -1,5 +1,5 @@
 import { A } from '../assets';
-import { addScrollResolver, Draggable, gsap, reducedMotion, ScrollTrigger } from './motion';
+import { addScrollResolver, Draggable, gsap, reducedMotion, ScrollTrigger, whenNear } from './motion';
 
 // Shared helpers for the channels built from the Y2K desktop template (CH 04, CH 08).
 export const DESK = '(min-width: 901px) and (min-height: 560px)';
@@ -41,12 +41,24 @@ export function enterTimeline(slide) {
 }
 
 // Pages marked .os-reveal assemble while they scroll in (scrubbed). `trigger` replaces
-// the page as the scroll reference (for pages that stick in place).
+// the page as the scroll reference (for pages that stick in place). Each page's tweens
+// and trigger are only made once it is a screen or so away: making every page's at once
+// made the first seconds after opening heavy. Returns a cleanup.
 export function revealPages(pages, trigger) {
-  pages.forEach((page) => {
+  const made = [];
+  const stops = pages.map((page) => whenNear(trigger ?? page, () => {
     const tl = enterTimeline(page).pause();
-    gsap.fromTo(tl, { progress: 0 }, { progress: 1, ease: 'none', scrollTrigger: { trigger: trigger ?? page, start: 'top 80%', end: 'top 10%', scrub: 0.8 } });
-  });
+    const t = gsap.fromTo(tl, { progress: 0 }, { progress: 1, ease: 'none', scrollTrigger: { trigger: trigger ?? page, start: 'top 80%', end: 'top 10%', scrub: 0.8 } });
+    // Made while the page is already in view (a fast jump): show it where the scroll is
+    // instead of assembling it again.
+    const st = t.scrollTrigger;
+    if (st.progress > 0) { st.getTween?.()?.progress(1); t.progress(st.progress); }
+    made.push(t);
+  }, { screens: 1.2, idle: false }));
+  return () => {
+    stops.forEach((stop) => stop());
+    made.forEach((t) => { t.scrollTrigger?.kill(); t.revert?.(); });
+  };
 }
 
 // The meadow.bmp transition: in a .wz section, each .wz-win is a full-screen page seen

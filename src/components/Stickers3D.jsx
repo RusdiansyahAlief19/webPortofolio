@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { gsap, reducedMotion } from '../lib/motion';
+import { gsap, reducedMotion, whenNear } from '../lib/motion';
 import { DESK, Y } from '../lib/y2k';
 import { El } from './Y2K';
 
@@ -16,7 +16,7 @@ export default function Stickers3D({ set }) {
     let io = null;
     let ro = null;
     const tick = (_, dt) => scene?.frame(dt / 1000);
-    import('../three/stickers.js')
+    const stop = whenNear(ref.current, () => import('../three/stickers.js')
       .then(({ StickerScene }) => StickerScene.create(ref.current, set.map((s) => ({ ...s, url: Y(s.n) })), { still: reducedMotion() }))
       .then((s) => {
         if (!alive) { s.dispose(); return; }
@@ -26,9 +26,10 @@ export default function Stickers3D({ set }) {
         io = new IntersectionObserver(([e]) => (e.isIntersecting ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)));
         io.observe(ref.current);
       })
-      .catch(() => ref.current?.classList.add('is-off'));
+      .catch(() => ref.current?.classList.add('is-off')), { screens: 2, warm: true });
     return () => {
       alive = false;
+      stop();
       gsap.ticker.remove(tick);
       io?.disconnect();
       ro?.disconnect();

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { projects, skillAliases, skillCategories } from '@content';
 import { A } from '../assets';
-import { gsap, ScrollTrigger, useGSAP, reducedMotion, playWhileVisible } from '../lib/motion';
+import { gsap, ScrollTrigger, useGSAP, reducedMotion, playWhileVisible, whenNear } from '../lib/motion';
 import { goToChannel } from '../lib/nav';
 import '../styles/desk.css';
 
@@ -94,15 +94,15 @@ export default function Desk({ part }) {
     if (part !== 'skills') return undefined;
     let api;
     let cancelled = false;
-    (document.fonts?.load('32px VT323') ?? Promise.resolve()).then(() => import('../three/RetroComputer.js')).then(({ mountRetroComputer }) => {
+    const stop = whenNear(pcBox.current, () => (document.fonts?.load('32px VT323') ?? Promise.resolve()).then(() => import('../three/RetroComputer.js')).then(({ mountRetroComputer }) => {
       if (cancelled || !pcBox.current) return;
       api = mountRetroComputer(pcBox.current);
       pcApi.current = api;
       if (import.meta.env.DEV) window.__pc = api;
       const g = skillCategories[activeCat.current];
       api.setScreen({ title: `C:\\SKILLS\\${g.category.toUpperCase()}`, lines: g.skills });
-    });
-    return () => { cancelled = true; api?.dispose(); pcApi.current = null; };
+    }), { screens: 2, warm: true });
+    return () => { cancelled = true; stop(); api?.dispose(); pcApi.current = null; };
   }, [part]);
 
   useGSAP(() => {

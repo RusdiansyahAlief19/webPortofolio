@@ -313,7 +313,7 @@ export default function Highlights() {
     const undo = livePieces(root.current);
     if (reducedMotion()) return undo;
     // Foundations sticks while the first window opens over it, so its reveal is measured on its holder.
-    revealPages(q('#hl-found'), q('.wz-prev')[0]);
+    const unreveal = revealPages(q('#hl-found'), q('.wz-prev')[0]);
     const mm = gsap.matchMedia();
     mm.add(DESK, () => windowZoom(q('.wz')[0]));
     mm.add('(max-width: 900px), (max-height: 559px)', () => revealPages(q('.wz .os-page')));
@@ -321,7 +321,7 @@ export default function Highlights() {
     playWhileVisible(q('.hl-intro')[0], q('.hl-intro .os-deco img').map((el, i) => gsap.to(el, {
       y: i % 2 ? -12 : 12, rotation: i % 3 ? 4 : -4, duration: 2 + (i % 4) * 0.35, yoyo: true, repeat: -1, ease: 'sine.inOut',
     })));
-    return undo;
+    return () => { undo(); unreveal(); };
   }, { scope: root });
 
   return (
