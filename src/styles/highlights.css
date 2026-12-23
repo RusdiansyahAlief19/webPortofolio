@@ -1,11 +1,18 @@
 /* ============ CH 04 · Highlights (Y2K desktop template, shared pieces in y2k.css) ============ */
 
-/* ---------- meadow.bmp windows: Foundations stays put while a small Win95 window opens
-   over it and grows to the screen (see windowZoom in lib/y2k.js; 1.85 = WZ_STEP) ---------- */
+/* ---------- meadow.bmp windows: the About page (CH 03) stays put while a small Win95
+   window opens over it and grows to the screen; the next windows open the same way over
+   the page before (see windowZoom in lib/y2k.js; 1.85 = WZ_STEP) ---------- */
 .wz-prev::after { content: ''; display: block; height: 150svh; }
 .wz-hold { position: sticky; top: var(--hold-top, 0px); min-height: 100svh; }
+.wz-hold.is-measuring { position: relative; top: 0; }
 .wz { position: relative; z-index: 1; height: calc((var(--wins) * 1.85 + 1) * 100svh); pointer-events: none; }
 .wz-prev + .wz { margin-top: -200svh; }
+/* Highlights starts with its window section, pulled up over the held About page; its own
+   paper colour moves to the parts after the windows so the held page shows through. */
+.wz-prev + .hl { margin-top: -200svh; background: none; }
+.wz-prev + .hl > :not(.wz) { background-color: #f7f7f5; }
+.seam--stacked { display: none; }
 .wz-stick { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .wz-win {
   --p: 0;
@@ -28,7 +35,9 @@
   .wz-hold, .wz-stick, .wz-win, .wz-in, .wz-in > .os-page { position: relative; }
   .wz-hold { top: 0; }
   .wz, .wz-stick { height: auto; }
-  .wz-prev + .wz { margin-top: 0; }
+  .wz-prev + .wz, .wz-prev + .hl { margin-top: 0; }
+  .wz-prev + .hl { background: #f7f7f5; }
+  .seam--stacked { display: block; }
   .wz { pointer-events: auto; }
   .wz-win { visibility: visible; }
   .wz-in { clip-path: none; }

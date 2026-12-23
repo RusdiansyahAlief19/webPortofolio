@@ -21,7 +21,7 @@ function noiseTile() {
   return tile;
 }
 
-export default function Seam({ from, to }) {
+export default function Seam({ from, to, className = '' }) {
   const root = useRef(null);
 
   useGSAP(() => {
@@ -36,7 +36,7 @@ export default function Seam({ from, to }) {
   });
 
   return (
-    <div className="seam" ref={root} aria-hidden="true">
+    <div className={`seam ${className}`} ref={root} aria-hidden="true">
       <div className="seam__band">
         <span className="seam__bar" />
         <span className="seam__label">CH {from} ▸ CH {to}</span>

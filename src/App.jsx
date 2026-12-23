@@ -20,8 +20,12 @@ export default function App() {
 
   useGSAP(() => {
     CHANNELS.forEach((c) => {
+      const el = document.getElementById(c.id);
+      // A channel that opens in a window over the one before (pulled up under it, see
+      // windowZoom) starts once that window is mostly open, not where its box begins.
+      const start = () => (el && parseFloat(getComputedStyle(el).marginTop) < 0 ? 'top -60%' : 'top 50%');
       ScrollTrigger.create({
-        trigger: `#${c.id}`, start: 'top 50%', end: 'bottom 50%',
+        trigger: `#${c.id}`, start, end: 'bottom 50%',
         onToggle: (s) => {
           if (!s.isActive) return;
           setChannel(c.id);
@@ -72,8 +76,12 @@ export default function App() {
         <Hero />
         <AIFocus />
         <Seam from="02" to="03" />
-        <Desk part="about" />
-        <Seam from="03" to="04" />
+        {/* About stays on screen while CH 04 opens over it in a foundations.txt window
+            (see windowZoom). Phones and reduced motion get the pages stacked with a seam. */}
+        <div className="wz-prev">
+          <div className="wz-hold"><Desk part="about" /></div>
+          <Seam from="03" to="04" className="seam--stacked" />
+        </div>
         <Highlights />
         <Seam from="04" to="05" />
         <Desk part="skills" />

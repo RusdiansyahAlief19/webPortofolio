@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { education, experiences, projects } from '@content';
-import { gsap, playWhileVisible, reducedMotion, useGSAP } from '../lib/motion';
+import { addScrollResolver, gsap, playWhileVisible, reducedMotion, targetY, useGSAP } from '../lib/motion';
 import { goToChannel } from '../lib/nav';
 import { DESK, FRAMES, livePieces, revealPages, windowZoom } from '../lib/y2k';
 import { Bubble, Deco, El, Keywords, LinkBtn, Page, Photo, Pill, SlideShow, Title, Win } from '../components/Y2K';
@@ -312,24 +312,32 @@ export default function Highlights() {
     const q = gsap.utils.selector(root);
     const undo = livePieces(root.current);
     if (reducedMotion()) return undo;
-    // Foundations sticks while the first window opens over it, so its reveal is measured on its holder.
-    const unreveal = revealPages(q('#hl-found'), q('.wz-prev')[0]);
     const mm = gsap.matchMedia();
-    mm.add(DESK, () => windowZoom(q('.wz')[0]));
+    // The About page (CH 03, in the .wz-prev right before this section, see App.jsx) stays
+    // on screen while Foundations opens over it in a window. A jump to this channel lands
+    // once that window has filled the screen.
+    mm.add(DESK, () => {
+      const unzoom = windowZoom(q('.wz')[0], root.current.previousElementSibling);
+      const unresolve = addScrollResolver((id) => (id === 'experience' ? targetY('hl-found') : null));
+      return () => { unzoom(); unresolve(); };
+    });
     mm.add('(max-width: 900px), (max-height: 559px)', () => revealPages(q('.wz .os-page')));
     // Project icons bob while the page is on screen.
     playWhileVisible(q('.hl-intro')[0], q('.hl-intro .os-deco img').map((el, i) => gsap.to(el, {
       y: i % 2 ? -12 : 12, rotation: i % 3 ? 4 : -4, duration: 2 + (i % 4) * 0.35, yoyo: true, repeat: -1, ease: 'sine.inOut',
     })));
-    return () => { undo(); unreveal(); };
+    return undo;
   }, { scope: root });
 
   return (
     <section id="experience" className="channel os hl" ref={root} style={FRAMES}>
       <h2 className="sr-only">Highlights: education, work and projects</h2>
-      <div className="wz-prev"><div className="wz-hold"><Foundations /></div></div>
-      <section className="wz" style={{ '--wins': 2 }} aria-label="Work history and project highlights">
+      <section className="wz" style={{ '--wins': 3 }} aria-label="Foundations, work history and project highlights">
         <div className="wz-stick">
+          <div className="wz-win" data-wz-shown style={{ '--l': '4%', '--r': '54%', '--t': '30%', '--b': '19%' }}>
+            <div className="wz-in"><Foundations /></div>
+            <div className="wz-frame" aria-hidden="true"><span>foundations.txt</span></div>
+          </div>
           <div className="wz-win" style={{ '--l': '30%', '--r': '30%', '--t': '28%', '--b': '28%' }}>
             <div className="wz-in"><WorkHistory /></div>
             <div className="wz-frame" aria-hidden="true"><span>meadow.bmp</span></div>

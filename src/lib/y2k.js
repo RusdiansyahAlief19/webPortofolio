@@ -66,11 +66,18 @@ export function revealPages(pages, trigger) {
 // the screen while the page's own pieces fly in. 1 unit of the timeline = 1 screen of
 // scroll; WZ_STEP must match the section height in the CSS.
 export const WZ_STEP = 1.85;
-export function windowZoom(section) {
-  const hold = section.previousElementSibling?.querySelector('.wz-hold');
+// `prev` is the .wz-prev whose page stays on screen while the first window opens.
+export function windowZoom(section, prev = section.previousElementSibling) {
+  const hold = prev?.querySelector('.wz-hold');
   const fit = () => hold?.style.setProperty('--hold-top', `${Math.min(0, innerHeight - hold.offsetHeight)}px`);
   const watch = hold && new ResizeObserver(fit);
   if (hold) { fit(); watch.observe(hold); }
+  // The held page is measured where it sits in the page, not where it is stuck on screen,
+  // so the scroll scenes inside it keep their places when a re-measure happens there.
+  const unstick = () => hold?.classList.add('is-measuring');
+  const restick = () => hold?.classList.remove('is-measuring');
+  ScrollTrigger.addEventListener('refreshInit', unstick);
+  ScrollTrigger.addEventListener('refresh', restick);
   const wins = gsap.utils.toArray('.wz-win', section);
   // Images in the windows load a screen and a half early, so a window never pops open empty.
   ScrollTrigger.create({
@@ -85,12 +92,15 @@ export function windowZoom(section) {
     const at = i * WZ_STEP;
     tl.fromTo(win, { scale: 0.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.25, ease: 'back.out(1.6)' }, at)
       .fromTo(win, { '--p': 0 }, { '--p': 1, duration: 0.65, ease: 'power2.inOut', immediateRender: false }, at + 0.3)
-      .fromTo(win.querySelector('.os-page__bg'), { scale: 1.5 }, { scale: 1, duration: 1 }, at)
-      .fromTo(enterTimeline(win.querySelector('.os-page')).pause(), { progress: 0 }, { progress: 1, duration: 0.55 }, at + 0.78);
+      .fromTo(win.querySelector('.os-page__bg'), { scale: 1.5 }, { scale: 1, duration: 1 }, at);
+    // A page on plain paper would show an empty window, so with data-wz-shown its pieces
+    // are already in place and the window simply looks into the page.
+    if (!win.hasAttribute('data-wz-shown')) {
+      tl.fromTo(enterTimeline(win.querySelector('.os-page')).pause(), { progress: 0 }, { progress: 1, duration: 0.55 }, at + 0.78);
+    }
   });
   tl.set({}, {}, wins.length * WZ_STEP);
   // Jumps (dock, remote, links) land on a page once its window has filled the screen.
-  const prev = section.previousElementSibling;
   const holdId = hold?.querySelector('.os-page')?.id;
   const ids = wins.map((w) => w.querySelector('.os-page')?.id);
   const unresolve = addScrollResolver((id) => {
@@ -101,7 +111,13 @@ export function windowZoom(section) {
     if (i < 0 || !s) return null;
     return s.start + ((i * WZ_STEP + 1.4) / tl.duration()) * (s.end - s.start);
   });
-  return () => { watch?.disconnect(); unresolve(); };
+  return () => {
+    watch?.disconnect();
+    unresolve();
+    ScrollTrigger.removeEventListener('refreshInit', unstick);
+    ScrollTrigger.removeEventListener('refresh', restick);
+    restick();
+  };
 }
 
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
