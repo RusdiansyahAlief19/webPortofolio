@@ -1,4 +1,4 @@
-/* ============ CH 04 · Off Screen ("Y2K desktop" template) ============
+/* ============ CH 08 · Off Screen ("Y2K desktop" template) ============
    Slides are laid out on the template's 1440 x 810 artboard: --u is one artboard unit.
    The template's window, frame and pill pictures arrive as CSS variables (--y2k-*). */
 .os { position: relative; color: #111; font-family: 'Arimo', Arial, Helvetica, sans-serif; background: #f7f7f5; }

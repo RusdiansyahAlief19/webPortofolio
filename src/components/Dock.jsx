@@ -5,7 +5,7 @@ import { goToChannel } from '../lib/nav';
 import { Y } from '../lib/y2k';
 import '../styles/dock.css';
 
-// A glossy dock for the channels built from the Y2K template (CH 04, CH 07): one tile
+// A glossy dock for the channels built from the Y2K template (CH 04, CH 08): one tile
 // per page or slide of the channel you are in. Tiles grow under the mouse, the page on
 // screen gets a dot, and a click jumps there. Like an auto-hiding dock it stays out of
 // the way while you read: it rises when you enter the channel, when the page changes and

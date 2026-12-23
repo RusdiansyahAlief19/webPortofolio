@@ -1,7 +1,7 @@
 import { A } from '../assets';
 import { addScrollResolver, Draggable, gsap, reducedMotion, ScrollTrigger } from './motion';
 
-// Shared helpers for the channels built from the Y2K desktop template (CH 04, CH 07).
+// Shared helpers for the channels built from the Y2K desktop template (CH 04, CH 08).
 export const DESK = '(min-width: 901px) and (min-height: 560px)';
 export const Y = (n) => A[`y2k/${n}`];
 

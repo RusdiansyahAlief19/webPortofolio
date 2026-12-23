@@ -56,15 +56,15 @@ export default function App() {
         <Seam from="02" to="03" />
         <Desk part="about" />
         <Seam from="03" to="04" />
-        <OffScreen />
-        <Seam from="04" to="05" />
-        <Projects />
-        <Seam from="05" to="06" />
-        <Awards />
-        <Seam from="06" to="07" />
         <Highlights />
-        <Seam from="07" to="08" />
+        <Seam from="04" to="05" />
         <Desk part="skills" />
+        <Seam from="05" to="06" />
+        <Projects />
+        <Seam from="06" to="07" />
+        <Awards />
+        <Seam from="07" to="08" />
+        <OffScreen />
         <Seam from="08" to="09" />
         <Contact />
       </main>

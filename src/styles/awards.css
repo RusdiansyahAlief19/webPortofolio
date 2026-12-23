@@ -1,4 +1,4 @@
-/* ============ CH 06 · "Group Project" static slab ============ */
+/* ============ CH 07 · "Group Project" static slab ============ */
 .aw { position: relative; background: var(--tv-bg); padding: 12vh 5vw 14vh; overflow: clip; }
 .aw-panel { position: relative; margin: 0 auto; max-width: 1400px; min-height: 150vh; background-size: cover; background-position: center;
   border: 2px solid #2b2b31; box-shadow: 0 40px 120px rgba(0,0,0,.6); padding: 120px 4% 110px; }

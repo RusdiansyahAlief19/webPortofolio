@@ -5,7 +5,7 @@ import { Draggable, gsap, SplitText, useGSAP } from '../lib/motion';
 import { runNoise } from '../lib/noise';
 import '../styles/awards.css';
 
-// CH 06: "Group Project" template: a slab of TV static with Win95 dialogs on it.
+// CH 07: "Group Project" template: a slab of TV static with Win95 dialogs on it.
 // The dialogs can be dragged around by their title bars, like a real desktop.
 const RECON_PHOTOS = ['/assets/images/recon-1.webp', '/assets/images/recon-2.webp'];
 const fileName = (t) => `${t.split(/[:(/]/)[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 22)}.txt`;

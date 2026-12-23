@@ -7,7 +7,7 @@ import { Bubble, Deco, El, Keywords, LinkBtn, Page, Photo, Pill, SlideShow, Titl
 import Stickers3D from '../components/Stickers3D';
 import '../styles/highlights.css';
 
-// CH 07: "Highlights", on the Y2K desktop template (shared with CH 04):
+// CH 04: "Highlights", on the Y2K desktop template (shared with CH 08):
 //   1. Foundations: where it started (SMK Telkom Malang) and where it goes on (Informatics at Brawijaya)
 //   2. Work history, opened out of a small "meadow.bmp" window that grows to the screen
 //   3. Project highlights, out of a second window: five project icons and throwable 3D stickers

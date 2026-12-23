@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger, useGSAP, reducedMotion, playWhileVisible } from '.
 import { goToChannel } from '../lib/nav';
 import '../styles/desk.css';
 
-// CH 03 About + CH 08 Skills: "Brainstorming Session" template: a meadow desktop with
+// CH 03 About + CH 05 Skills: "Brainstorming Session" template: a meadow desktop with
 // manila folders, browser windows and a beige computer (in real 3D). One component,
 // rendered twice: <Desk part="about" /> and <Desk part="skills" />.
 

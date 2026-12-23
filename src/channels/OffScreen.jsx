@@ -6,7 +6,7 @@ import { DESK, FRAMES, livePieces, offsetIn, revealPages, Y } from '../lib/y2k';
 import { Bubble, Deco, El, Keywords, LinkBtn, Page, Photo, Pill, SlideShow, Title, Win } from '../components/Y2K';
 import Stickers3D from '../components/Stickers3D';
 
-// CH 04: "Off Screen", built from the Y2K desktop template (Paint on a CRT, desktop
+// CH 08: "Off Screen", built from the Y2K desktop template (Paint on a CRT, desktop
 // icons, Win95 windows, speech bubbles, glitter stickers). Life outside code:
 //   1. a desktop on a meadow; scrolling dives into the Paint canvas (you can draw on it)
 //   2. "More than code" and "Core strengths" on the dotted paper the canvas turns into

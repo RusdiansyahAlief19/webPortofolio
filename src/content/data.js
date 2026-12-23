@@ -360,7 +360,7 @@ export const activities = [
   }
 ];
 
-// CH 04 Off Screen: life outside code (MC, community, volunteering, leadership, music, teaching).
+// CH 08 Off Screen: life outside code (MC, community, volunteering, leadership, music, teaching).
 // Photos live in elements/files/public/assets/images/offscreen/.
 const OS = '/assets/images/offscreen/';
 export const offScreen = {

@@ -4,7 +4,7 @@ import { A } from '../assets';
 import { addScrollResolver, gsap, ScrollTrigger, SplitText, useGSAP, reducedMotion, scrollToY } from '../lib/motion';
 import '../styles/cinema.css';
 
-// CH 05: "Cinema" template: the curtain opens on a 3D theatre and every
+// CH 06: "Cinema" template: the curtain opens on a 3D theatre and every
 // project plays on the big screen while you scroll. Phones get ticket cards.
 const pad = (n) => String(n).padStart(2, '0');
 const CURTAIN = 1;            // viewport heights spent opening the curtain
